@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>変則麻雀 [build 2026-11-28-138]</title>
+<title>変則麻雀 [build 2026-11-28-139]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; background: #0d2f1d; color: #f2f2e8; }
@@ -260,7 +260,7 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
 <body>
 <div id="net-banner" class="hidden">中継との接続が切れました。再接続しています…</div>
 <header>
-  <h1>変則麻雀<span class="build">build 2026-11-28-138</span></h1>
+  <h1>変則麻雀<span class="build">build 2026-11-28-139</span></h1>
   <div class="head-btns">
     <button id="btn-credit">クレジット</button>
     <button id="btn-rules">ルール詳細</button>
@@ -5633,7 +5633,26 @@ async function chainAskRejection(win, decl) {
   if (decl === 'chain') return chainHanOf(win.ev) >= 4;
   return chainHanOf(win.ev) <= 3 && oppTeam.some(function (i) { return playerShanten(G.players[i]) <= 1; });
 }
-async function chainFinish(wins) {
+async function chainShowPendingWin(win, mode) {
+  // 保留になった上がり (1回目の上がり) を、その場で全員に表示する (bd指示 2026-11-28)。
+  // 裏ドラはその局が終わるまで見てはいけない (原典) ので裏ドラを伏せた表示にし、
+  // リーチの場合は「裏ドラ ?翻」と出す。点数も確定前なので出さない。
+  var wp = G.players[win.pi];
+  var caption = mode === 'chain'
+    ? '「チェイン」宣言で保留中です。パートナーが上がると、この上がりの翻数が合算されます。裏ドラは局の終了まで分かりません。'
+    : mode === 'stopRejected'
+    ? 'ストップが却下されたため、この上がりを保留して続行します。裏ドラは局の終了まで分かりません。'
+    : 'この上がりを保留して続行します。裏ドラは局の終了まで分かりません。';
+  var html = winDetailHTML(wp, win.ev, wp.name + (win.type === 'ron' ? ' ロン上がり' : ' ツモ上がり') + '（保留中）',
+    win.tile ? { kind: win.type, tile: win.tile, fromName: win.type === 'ron' ? G.players[win.discarder].name : undefined } : null,
+    null, { hideUra: true, hideScore: true }) + '<p>' + caption + '</p>';
+  netBroadcastModal(html);
+  if (G.players[0] && G.players[0].isHuman) {
+    if (typeof NET !== 'undefined' && NET) NET.promptSeat = 0;
+    await modalChoice(html, [{ label: '確認', value: 'ok' }]);
+  }
+}
+async function chainFinish(wins, sourceWin) {
   wins.forEach(function (w) {
     if (!w.ev.chainRainbowApplied && !w.ev.yakumanCount) {
       var rb = chainRainbowBonus(w.pi);
@@ -5644,6 +5663,16 @@ async function chainFinish(wins) {
     }
   });
   var htmlParts = [];
+  if (sourceWin) {
+    // チェイン元の上がり (確定したチームの先の上がり) も全文表示し、合算された
+    // 翻数の内訳と点数のやり取りが追えるようにする (bd指示 2026-11-28)。
+    // この上がり単独では精算されないので点数は出さない
+    var swp = G.players[sourceWin.pi];
+    htmlParts.push(winDetailHTML(swp, sourceWin.ev, swp.name + (sourceWin.type === 'ron' ? ' ロン上がり' : ' ツモ上がり') + '（チェイン元の上がり）',
+      sourceWin.tile ? { kind: sourceWin.type, tile: sourceWin.tile, fromName: sourceWin.type === 'ron' ? G.players[sourceWin.discarder].name : undefined } : null,
+      null, { hideScore: true }) +
+      '<p>チェイン元の上がりです。この翻数がパートナーの上がりに合算されました（この上がり単独での点数移動はありません）。</p>');
+  }
   for (var wi = 0; wi < wins.length; wi++) {
     var w = wins[wi], wp = G.players[w.pi], details = '';
     if (w.type === 'ron') {
@@ -5687,7 +5716,7 @@ async function chainHandleWin(win) {
     log('チェイン成立！ ' + G.players[partnerPi].name + ' の ' + firstHan + '翻が ' + p.name + ' の上がりに足される');
     delete G.chainPending[partnerPi];
     G.chainContinued = false;
-    await chainFinish([{ pi: pi, ev: evC, type: win.type, discarder: win.discarder, tile: win.tile }]);
+    await chainFinish([{ pi: pi, ev: evC, type: win.type, discarder: win.discarder, tile: win.tile }], pendingPartner);
     return;
   }
   var decl = await chainAskDeclaration(win);
@@ -5709,6 +5738,7 @@ async function chainHandleWin(win) {
     G.chainResumePi = chainNextActive(pi);
     log(p.name + ' はチェインを宣言した（パートナーの上がりを待つ）');
     renderAll();
+    await chainShowPendingWin(G.chainPending[pi], 'chain');
     return;
   }
   if (decl === 'stop' && rejected) {
@@ -5723,6 +5753,7 @@ async function chainHandleWin(win) {
     G.chainResumePi = chainNextActive(pi);
     log(p.name + ' のストップは却下された（' + (S.chainMode === 'revised' ? '改正案: +1翻なしで' : '+1翻で') + '保留、ゲーム続行）');
     renderAll();
+    await chainShowPendingWin(G.chainPending[pi], 'stopRejected');
     return;
   }
   var wins = [];
@@ -5771,7 +5802,7 @@ async function chainHandleWinImproved(win) {
     chainRescore(evC, totalHan, pi, win.type === 'tsumo');
     log('チェイン成立！ ' + G.players[partnerPi].name + ' の ' + firstHanFull + '翻' +
       (pairMax === 3 ? '（1-3人目のペアなので半分の ' + bonusHan + '翻）' : '') + 'が ' + p.name + ' の上がりに足される');
-    await chainFinish([{ pi: pi, ev: evC, type: win.type, discarder: win.discarder, tile: win.tile }]);
+    await chainFinish([{ pi: pi, ev: evC, type: win.type, discarder: win.discarder, tile: win.tile }], partnerPending);
     return;
   }
   // まだ相方が上がっていない: 上がりを保留して抜け、局を続ける (宣言・却下なし)
@@ -5782,6 +5813,7 @@ async function chainHandleWinImproved(win) {
   G.chainResumePi = chainNextActive(pi);
   log(p.name + ' が上がった（' + myOrder + '人目）。改善案: どちらかのチームが2人上がるまで続行');
   renderAll();
+  await chainShowPendingWin(G.chainPending[pi], 'improved');
 }
 
 
@@ -7476,7 +7508,11 @@ function hanText(ev) {
   var riichiWin = ev.yaku.some(function (y) { return y.name === '立直' || y.name === 'ダブルリーチ' || y.name === 'オープン立直'; });
   return (ura > 0 || riichiWin) ? (ev.han - ura) + '翻+裏ドラ' : ev.han + '翻';
 }
-function winDetailHTML(p, ev, title, winInfo, dispTotal) {
+function winDetailHTML(p, ev, title, winInfo, dispTotal, opts) {
+  opts = opts || {};
+  // opts.hideUra: 裏ドラを伏せた表示 (チェインの保留中の上がり用)。裏ドラ表示牌・
+  // 裏ドラの翻数・点数 (裏ドラで変わる) を出さず、裏ドラ行は「?翻」にする。
+  // opts.hideScore: 点数を出さない (精算がまだ/単独精算されない上がりの表示用)。
   var html = '<h3>' + title + '</h3>';
   // 手牌 + 上がり牌
   // UNOにはツモ牌という概念がないので、UNOのツモ上がりではツモ牌を表示しない
@@ -7495,7 +7531,7 @@ function winDetailHTML(p, ev, title, winInfo, dispTotal) {
   html += '<div><span class="wd-label">ドラ表示</span> ' + G.doraIndicators.map(function (t) { return tileHTML(t, { small: true }); }).join('') +
     ' <span class="wd-arrow">→ ドラ</span> ' + doraTypesNow(null).map(function (t) { return tileHTML(t, { small: true }); }).join('') +
     ' <b>' + doraN + '枚</b></div>';
-  if (S.ura && p.riichi && S.variant !== 'survival') {
+  if (S.ura && p.riichi && S.variant !== 'survival' && !opts.hideUra) {
     html += '<div><span class="wd-label">裏ドラ表示</span> ' + G.uraIndicators.map(function (t) { return tileHTML(t, { small: true }); }).join('') +
       ' <span class="wd-arrow">→ 裏ドラ</span> ' + (uraTypesNow(null) || []).map(function (t) { return tileHTML(t, { small: true }); }).join('') +
       ' <b>' + uraN + '枚</b></div>';
@@ -7503,14 +7539,32 @@ function winDetailHTML(p, ev, title, winInfo, dispTotal) {
   if (akaN) html += '<div><span class="wd-label">赤ドラ</span> <b>' + akaN + '枚</b></div>';
   html += '</div>';
   // 役一覧
-  html += '<table class="yaku-table">' + ev.yaku.map(function (y) {
+  var yakuRows = ev.yaku;
+  if (opts.hideUra) {
+    // 裏ドラの翻数を伏せる。リーチ上がりでは裏ドラ行が無い場合も「?翻」の行を
+    // 足し、裏ドラの有無自体が漏れないようにする (bd指示 2026-11-17 の方針と同じ)
+    var hasUraRow = false;
+    yakuRows = ev.yaku.map(function (y) {
+      if (y.name === '裏ドラ') { hasUraRow = true; return { name: y.name, han: '?', yakuman: 0 }; }
+      return y;
+    });
+    if (p.riichi && !hasUraRow) yakuRows = yakuRows.concat([{ name: '裏ドラ', han: '?', yakuman: 0 }]);
+  }
+  html += '<table class="yaku-table">' + yakuRows.map(function (y) {
     return '<tr><td>' + y.name + '</td><td class="yhan">' + (y.yakuman ? '役満' : y.han + '翻') + '</td></tr>';
   }).join('') + '</table>';
-  var totalDisp = (dispTotal != null ? dispTotal : ev.score.total);
-  var dispLabel = MJ.HAN_LABEL(ev.han, ev.yakumanCount || 0, engineSettings());
-  html += '<p class="win-total"><b>' + (ev.yakumanCount ? dispLabel + ' ' + totalDisp + '点'
-    : ev.han + '翻 ' + ev.fu + '符' + (dispLabel ? ' ' + dispLabel : '') + ' ' + totalDisp + '点') + '</b>' +
-    (ev.wildPenaltyApplied ? '（オールマイティ ' + ev.wildPenaltyApplied + '枚で -' + ev.wildPenaltyApplied + '翻済み）' : '') + '</p>';
+  var hanDisp = ev.han - (opts.hideUra ? uraHanOf(ev) : 0);
+  var dispLabel = MJ.HAN_LABEL(hanDisp, ev.yakumanCount || 0, engineSettings());
+  if (opts.hideScore) {
+    html += '<p class="win-total"><b>' + (ev.yakumanCount ? dispLabel
+      : hanDisp + '翻 ' + ev.fu + '符' + (dispLabel ? ' ' + dispLabel : '')) + '</b>' +
+      (ev.wildPenaltyApplied ? '（オールマイティ ' + ev.wildPenaltyApplied + '枚で -' + ev.wildPenaltyApplied + '翻済み）' : '') + '</p>';
+  } else {
+    var totalDisp = (dispTotal != null ? dispTotal : ev.score.total);
+    html += '<p class="win-total"><b>' + (ev.yakumanCount ? dispLabel + ' ' + totalDisp + '点'
+      : hanDisp + '翻 ' + ev.fu + '符' + (dispLabel ? ' ' + dispLabel : '') + ' ' + totalDisp + '点') + '</b>' +
+      (ev.wildPenaltyApplied ? '（オールマイティ ' + ev.wildPenaltyApplied + '枚で -' + ev.wildPenaltyApplied + '翻済み）' : '') + '</p>';
+  }
   return html;
 }
 function adjustPayment(payer, winner, amount) {
