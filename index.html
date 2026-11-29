@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>変則麻雀 [build 2026-11-28-139]</title>
+<title>変則麻雀 [build 2026-11-29-140]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; background: #0d2f1d; color: #f2f2e8; }
@@ -260,7 +260,7 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
 <body>
 <div id="net-banner" class="hidden">中継との接続が切れました。再接続しています…</div>
 <header>
-  <h1>変則麻雀<span class="build">build 2026-11-28-139</span></h1>
+  <h1>変則麻雀<span class="build">build 2026-11-29-140</span></h1>
   <div class="head-btns">
     <button id="btn-credit">クレジット</button>
     <button id="btn-rules">ルール詳細</button>
@@ -2958,7 +2958,7 @@ return S.variant === 'roleplay' && hasAbility(q, 'dokochi');
 });
 for (var chi = 0; chi < chiOrder.length; chi++) {
 var qpi = chiOrder[chi], qp = G.players[qpi];
-if (qp.isHuman && humanPassedBoth) continue;
+if (qp.isHuman && (humanPassedBoth || (qpi === 0 && noCallOn()))) continue; // 鳴きなしONならチーのみの牌でも自動パス (bd報告 2026-11-29: ポン/カンと重ならないチーだけの時に選択肢が出ていた)
 var seqs = chiOptions(qp, tile.t);
 if (!seqs.length) {
 if (wildChiEligible(qpi, pi) && oomaiOwnerIdx(tile, pi) === qpi && !(qp.isHuman && oomaiHumanPassed)) {
@@ -3187,7 +3187,9 @@ async function callPhaseSimul(roundDiscards) {
             if (seqs.length > 1) { NET.promptSeat = pi; seq = await modalChoice('<h3>チーの形を選んでください</h3>', seqs.map(function (sv) { return { label: MJ.TILE_NAMES[sv] + MJ.TILE_NAMES[sv + 1] + MJ.TILE_NAMES[sv + 2], value: sv }; })); }
             doCall = { kind: 'chi', seq: seq };
           }
-        } else {
+        } else if (!p.isHuman) {
+          // 鳴きなしONのローカル席はここにも来ない (自動パス)。従来は else で
+          // CPU判断に落ちて、フラグONでもCPUが鳴いてしまう場合があった (bd報告 2026-11-29 と同種)
           if (kind && cpuShouldCall(pi, tile, kind)) doCall = { kind: kind, seq: null };
           else if (seqs.length) { var cs = cpuShouldChi(pi, tile, seqs); if (cs !== null) doCall = { kind: 'chi', seq: cs }; }
         }
@@ -7204,7 +7206,7 @@ async function sashiDiscardWindow(pi, dInfo) {
     var kind = same >= 3 ? 'kan' : (same >= 2 ? 'pon' : null);
     var seqs = chiOptions(q, tile.t);
     var doCall = null;
-    if (q.isHuman) {
+    if (q.isHuman && !(qi === 0 && noCallOn())) { // 鳴きなしはローカル席だけに効く (二人麻雀でも自動パス)
       var btns = [];
       if (kind === 'kan') { btns.push({ label: 'カン！ ' + MJ.TILE_NAMES[tile.t], value: 'kan' }); btns.push({ label: 'ポン！ ' + MJ.TILE_NAMES[tile.t], value: 'pon' }); }
       else if (kind === 'pon') btns.push({ label: 'ポン！ ' + MJ.TILE_NAMES[tile.t], value: 'pon' });
@@ -7221,7 +7223,7 @@ async function sashiDiscardWindow(pi, dInfo) {
           doCall = { kind: 'chi', seq: seq };
         }
       }
-    } else {
+    } else if (!q.isHuman) {
       if (kind && cpuShouldCall(qi, tile, kind)) doCall = { kind: kind, seq: null };
       else if (seqs.length) { var cs = cpuShouldChi(qi, tile, seqs); if (cs !== null) doCall = { kind: 'chi', seq: cs }; }
     }
