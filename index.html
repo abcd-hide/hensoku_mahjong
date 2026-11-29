@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>変則麻雀 [build 2026-11-29-142]</title>
+<title>変則麻雀 [build 2026-11-29-143]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; background: #0d2f1d; color: #f2f2e8; }
@@ -260,7 +260,7 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
 <body>
 <div id="net-banner" class="hidden">中継との接続が切れました。再接続しています…</div>
 <header>
-  <h1>変則麻雀<span class="build">build 2026-11-29-142</span></h1>
+  <h1>変則麻雀<span class="build">build 2026-11-29-143</span></h1>
   <div class="head-btns">
     <button id="btn-credit">クレジット</button>
     <button id="btn-rules">ルール詳細</button>
@@ -5721,7 +5721,7 @@ async function chainFinish(wins, sourceWin, opts) {
   }
   renderAll();
   if (opts.tenpaiHtml) htmlParts.push(opts.tenpaiHtml);
-  await finishHand({ winner: wins[0].pi, multiWinners: wins.map(function (w) { return w.pi; }), ev: wins[0].ev, html: htmlParts.join('<hr>') });
+  await finishHand({ winner: wins[0].pi, multiWinners: wins.map(function (w) { return w.pi; }), ev: wins[0].ev, html: htmlParts.join('<hr>'), ryukyoku: opts.ryukyoku ? { dealerTenpai: !!opts.dealerTenpai } : null });
 }
 async function chainHandleWin(win) {
   speakCall(win.type === 'tsumo' ? 'ツモ' : 'ロン');
@@ -7680,7 +7680,14 @@ async function finishHand(result) {
     var soleTop = G.players.every(function (p, i) { return i === G.dealer || p.score < dScore; });
     if (soleTop) { endMatch('上がり止め: ' + G.players[G.dealer].name + ' がトップで終了'); return; }
   }
-  if (dealerWon) { G.honba++; log('親の連荘'); }
+  if (result.ryukyoku) {
+    // 流局として進行する (bd指示 2026-11-29: 親の進行も流局ルールに寄せる):
+    // 本場+1、親がテンパイ (成立した上がりを含む) なら連荘、でなければ親が流れる
+    G.honba++;
+    if (result.ryukyoku.dealerTenpai) log('親の連荘');
+    else { G.handNo++; G.dealer = (G.handNo + (G.dealerBase || 0)) % NP(); }
+  }
+  else if (dealerWon) { G.honba++; log('親の連荘'); }
   else { G.honba = 0; G.handNo++; G.dealer = (G.handNo + (G.dealerBase || 0)) % NP(); }
   nextHand(false);
 }
@@ -7723,7 +7730,7 @@ async function doRyukyoku() {
         tpHtml += '<p>テンパイ料の点数移動なし</p>';
       }
       log('流局精算（テンパイ ' + nTenC + '人）');
-      await chainFinish(lastWins, null, { ryukyoku: true, tenpaiHtml: tpHtml });
+      await chainFinish(lastWins, null, { ryukyoku: true, tenpaiHtml: tpHtml, dealerTenpai: tenpaiC[G.dealer] });
       return;
     }
   }
