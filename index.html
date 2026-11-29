@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>変則麻雀 [build 2026-11-29-141]</title>
+<title>変則麻雀 [build 2026-11-29-142]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; background: #0d2f1d; color: #f2f2e8; }
@@ -260,7 +260,7 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
 <body>
 <div id="net-banner" class="hidden">中継との接続が切れました。再接続しています…</div>
 <header>
-  <h1>変則麻雀<span class="build">build 2026-11-29-141</span></h1>
+  <h1>変則麻雀<span class="build">build 2026-11-29-142</span></h1>
   <div class="head-btns">
     <button id="btn-credit">クレジット</button>
     <button id="btn-rules">ルール詳細</button>
@@ -5720,6 +5720,7 @@ async function chainFinish(wins, sourceWin, opts) {
     htmlParts.push(winDetailHTML(wp, w.ev, wp.name + (w.type === 'ron' ? ' ロン上がり' : ' ツモ上がり'), w.tile ? { kind: w.type, tile: w.tile, fromName: w.type === 'ron' ? G.players[w.discarder].name : undefined } : null) + '<p>' + details + '</p>');
   }
   renderAll();
+  if (opts.tenpaiHtml) htmlParts.push(opts.tenpaiHtml);
   await finishHand({ winner: wins[0].pi, multiWinners: wins.map(function (w) { return w.pi; }), ev: wins[0].ev, html: htmlParts.join('<hr>') });
 }
 async function chainHandleWin(win) {
@@ -7702,7 +7703,29 @@ async function doRyukyoku() {
     if (S.chainMode === 'improved') lastWins = allPending;
     else allPending.forEach(function (w) { if ((w.pi % 2) !== G.chainLastTeam) log(G.players[w.pi].name + ' の保留中の上がりは無効になった（最後の上がり優先）'); });
     G.chainPending = {};
-    if (lastWins.length) { log('流局（保留中の上がりが成立）'); await chainFinish(lastWins, null, { ryukyoku: true }); return; }
+    if (lastWins.length) {
+      log('流局（保留中の上がりが成立）');
+      // 流局なのでテンパイ料も発生する (bd決定 2026-11-29)。成立した上がりの
+      // プレイヤーは手牌のシャンテン数によらずテンパイ扱いにする
+      var winnerSet = {};
+      lastWins.forEach(function (w) { winnerSet[w.pi] = true; });
+      var tenpaiC = G.players.map(function (p, i) { return !!winnerSet[i] || playerShanten(p) <= 0; });
+      var nTenC = tenpaiC.filter(Boolean).length;
+      var tpHtml = '<h4>テンパイ料の精算</h4>';
+      if (nTenC > 0 && nTenC < NP()) {
+        var payEachC = 3000 / (NP() - nTenC), gainEachC = 3000 / nTenC;
+        G.players.forEach(function (p, i) {
+          if (tenpaiC[i]) { p.score += gainEachC; tpHtml += '<p>' + p.name + ' テンパイ +' + gainEachC + (winnerSet[i] ? '（上がりのためテンパイ扱い）' : '') + '</p>'; }
+          else { p.score -= payEachC; tpHtml += '<p>' + p.name + ' ノーテン -' + payEachC + '</p>'; }
+        });
+      } else {
+        G.players.forEach(function (p, i) { tpHtml += '<p>' + p.name + (tenpaiC[i] ? ' テンパイ' : ' ノーテン') + '</p>'; });
+        tpHtml += '<p>テンパイ料の点数移動なし</p>';
+      }
+      log('流局精算（テンパイ ' + nTenC + '人）');
+      await chainFinish(lastWins, null, { ryukyoku: true, tenpaiHtml: tpHtml });
+      return;
+    }
   }
   // 流し満貫 (トリプルロン流局のときは発動しない)
   if (S.nagashi && !skipNagashi) {
