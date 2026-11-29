@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>変則麻雀 [build 2026-11-29-140]</title>
+<title>変則麻雀 [build 2026-11-29-141]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; background: #0d2f1d; color: #f2f2e8; }
@@ -260,7 +260,7 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
 <body>
 <div id="net-banner" class="hidden">中継との接続が切れました。再接続しています…</div>
 <header>
-  <h1>変則麻雀<span class="build">build 2026-11-29-140</span></h1>
+  <h1>変則麻雀<span class="build">build 2026-11-29-141</span></h1>
   <div class="head-btns">
     <button id="btn-credit">クレジット</button>
     <button id="btn-rules">ルール詳細</button>
@@ -5584,6 +5584,20 @@ async function chainRiichiTurn(pi) {
   var drawnTile = G.lastDrawn;
   if (partnerLocked) return applyDiscardChoice(pi, { tileId: drawnTile.id });
   var received = await chainSwapWithPartner(pi, drawnTile);
+  // 交換で受け取った牌で上がれる場合もツモ宣言できる (bd報告 2026-11-29:
+  // 従来はツモ牌でしか判定せず、受け取った牌が上がり牌でも切るしかなかった。
+  // リーチしていない人の交換後ツモ (chainExchange→computePostDraw) と同じ扱い)
+  var ev2 = evalWin(p, null, { tsumo: true });
+  if (ev2) {
+    var declare2 = true;
+    if (p.isHuman) {
+      NET.promptSeat = pi;
+      var ans2 = await modalChoice('<h3>ツモ！</h3><p>交換で受け取った牌で上がれます。' + hanText(ev2) + ' ' + ev2.fu + '符</p>',
+        [{ label: 'ツモする', value: 'y' }, { label: '受け取った牌を切る', value: 'n' }]);
+      declare2 = ans2 === 'y';
+    }
+    if (declare2) { await doWinTsumo(pi, ev2); return 'win'; }
+  }
   return applyDiscardChoice(pi, { tileId: received.id });
 }
 function chainCpuWantsFix(pi, plan) {
@@ -5654,7 +5668,8 @@ async function chainShowPendingWin(win, mode) {
     await modalChoice(html, [{ label: '確認', value: 'ok' }]);
   }
 }
-async function chainFinish(wins, sourceWin) {
+async function chainFinish(wins, sourceWin, opts) {
+  opts = opts || {};
   wins.forEach(function (w) {
     if (!w.ev.chainRainbowApplied && !w.ev.yakumanCount) {
       var rb = chainRainbowBonus(w.pi);
@@ -5665,6 +5680,13 @@ async function chainFinish(wins, sourceWin) {
     }
   });
   var htmlParts = [];
+  if (opts.ryukyoku) {
+    // 流局で保留中の上がりが成立した場合の結果表示: タイトルを「流局」とし、
+    // 成立した上がりとその点数移動が流局の精算だと分かるようにする (bd指示 2026-11-29)
+    htmlParts.push('<h3>流局</h3><p>' + (S.chainMode === 'improved'
+      ? '流局のため、保留中の上がりが成立し、以下のとおり精算します。'
+      : '流局のため、最後に上がったチームの保留中の上がりが成立し、以下のとおり精算します。') + '</p>');
+  }
   if (sourceWin) {
     // チェイン元の上がり (確定したチームの先の上がり) も全文表示し、合算された
     // 翻数の内訳と点数のやり取りが追えるようにする (bd指示 2026-11-28)。
@@ -7680,7 +7702,7 @@ async function doRyukyoku() {
     if (S.chainMode === 'improved') lastWins = allPending;
     else allPending.forEach(function (w) { if ((w.pi % 2) !== G.chainLastTeam) log(G.players[w.pi].name + ' の保留中の上がりは無効になった（最後の上がり優先）'); });
     G.chainPending = {};
-    if (lastWins.length) { await chainFinish(lastWins); return; }
+    if (lastWins.length) { log('流局（保留中の上がりが成立）'); await chainFinish(lastWins, null, { ryukyoku: true }); return; }
   }
   // 流し満貫 (トリプルロン流局のときは発動しない)
   if (S.nagashi && !skipNagashi) {
