@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>変則麻雀 [build 2026-11-29-143]</title>
+<title>変則麻雀 [build 2026-12-01-144]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; background: #0d2f1d; color: #f2f2e8; }
@@ -260,7 +260,7 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
 <body>
 <div id="net-banner" class="hidden">中継との接続が切れました。再接続しています…</div>
 <header>
-  <h1>変則麻雀<span class="build">build 2026-11-29-143</span></h1>
+  <h1>変則麻雀<span class="build">build 2026-12-01-144</span></h1>
   <div class="head-btns">
     <button id="btn-credit">クレジット</button>
     <button id="btn-rules">ルール詳細</button>
@@ -5396,17 +5396,31 @@ function bridgePrepareNoRon(discarderPi, tile) {
     }
   }
 }
-async function bridgeCallDiscard(pi) {
-  G.postDraw = null;
+async function bridgeCallDiscard(pi, outcome) {
+  // 鳴いた人の手番として進める: G.current を鳴いた人へ移さないと、人間の
+  // 牌クリックが onHumanTileClick の「G.current !== 0」ではじかれて操作不能に
+  // なる (bd報告 2026-12-01)
+  G.current = pi; renderAll();
   G.bridgeNoRon = null;
+  G.postDraw = null;
+  if (outcome && outcome.rinshan) {
+    // 大明槓は嶺上ツモしてから捨てる (executeCall の rinshan 要求を処理する。
+    // 従来は無視していたため手牌が1枚少ないまま切っていた)
+    var dk0 = await doDraw(pi, true);
+    if (!dk0) { await doRyukyoku(); return 'win'; }
+    G.postDraw = computePostDraw(pi);
+  } else if (outcome && outcome.postOnly) {
+    G.postDraw = computePostDraw(pi);
+  }
+  if (G.postDraw && G.postDraw.ev && !G.players[pi].isHuman) { await doWinTsumo(pi, G.postDraw.ev); return 'win'; }
   var dInfo = await getDiscard(pi);
-  if (G.humanWin) { G.humanWin = null; return 'win'; }
+  if (G.humanWin) { var hw = G.humanWin; G.humanWin = null; await doWinTsumo(hw.pi, hw.ev); return 'win'; }
   if (G.humanWinDone) { G.humanWinDone = false; return 'win'; }
-  if (G.humanKan) { G.humanKan = false; var dk = await doDraw(pi, true); if (!dk) { await doRyukyoku(); return 'win'; } return bridgeCallDiscard(pi); }
+  if (G.humanKan) { G.humanKan = false; var dk = await doDraw(pi, true); if (!dk) { await doRyukyoku(); return 'win'; } return bridgeCallDiscard(pi, { postOnly: true }); }
   if (!dInfo || !dInfo.tile) return 'next';
-  var outcome = await resolveDiscard(pi, dInfo);
-  if (outcome.type === 'win') return 'win';
-  if (outcome.type === 'call') return bridgeCallDiscard(outcome.player);
+  var outcome2 = await resolveDiscard(pi, dInfo);
+  if (outcome2.type === 'win') return 'win';
+  if (outcome2.type === 'call') return bridgeCallDiscard(outcome2.player, outcome2);
   return 'next';
 }
 async function bridgeDiscardPhase(pi, keptTile) {
@@ -5439,7 +5453,7 @@ async function bridgeDiscardPhase(pi, keptTile) {
     G.bridgeNoRon = null;
     if (outcome.type === 'win') return 'win';
     if (outcome.type === 'call') {
-      var sub = await bridgeCallDiscard(outcome.player);
+      var sub = await bridgeCallDiscard(outcome.player, outcome);
       if (sub === 'win') return 'win';
     }
     return { tile: dInfo.tile };
