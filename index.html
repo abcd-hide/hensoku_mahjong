@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>変則麻雀 [build 2026-12-01-144]</title>
+<title>変則麻雀 [build 2026-12-01-145]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; background: #0d2f1d; color: #f2f2e8; }
@@ -260,7 +260,7 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
 <body>
 <div id="net-banner" class="hidden">中継との接続が切れました。再接続しています…</div>
 <header>
-  <h1>変則麻雀<span class="build">build 2026-12-01-144</span></h1>
+  <h1>変則麻雀<span class="build">build 2026-12-01-145</span></h1>
   <div class="head-btns">
     <button id="btn-credit">クレジット</button>
     <button id="btn-rules">ルール詳細</button>
@@ -5926,6 +5926,7 @@ function unoPhantomMelds(counts, need) {
   for (var pt = 0; pt < 34; pt++) if (counts[pt] > 0) present.push(pt);
   var allGreen = present.length > 0 && present.every(function (t) { return t === 19 || t === 20 || t === 21 || t === 23 || t === 25 || t === 32; });
   var allHonor = present.length > 0 && present.every(function (t) { return t >= 27; });
+  var allTerminal = present.length > 0 && present.every(function (t) { return t < 27 && (t % 9 === 0 || t % 9 === 8); });
   var fill = [], fi;
   if (allGreen && allHonor) { // 実牌が發のみ: 發の刻子で補い字一色かつ緑一色にする
     // (open:true は暗刻系の役満をファントムで捏造しないため)
@@ -5944,6 +5945,11 @@ function unoPhantomMelds(counts, need) {
     return fill;
   }
   if (allHonor) { // 字一色を壊さないよう字牌の刻子で補う (open:true の理由は上と同じ)
+    for (fi = 0; fi < need; fi++) fill.push({ kind: 'trip', tile: present[0], open: true, tiles: [] });
+    return fill;
+  }
+  if (allTerminal) { // 清老頭を壊さないよう、実在する端牌の刻子で補う
+    // (build145、bd指示: 字一色・緑一色と同じ「今ある牌のみ」ルール)
     for (fi = 0; fi < need; fi++) fill.push({ kind: 'trip', tile: present[0], open: true, tiles: [] });
     return fill;
   }
