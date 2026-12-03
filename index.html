@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>変則麻雀 [build 2026-12-03-148]</title>
+<title>変則麻雀 [build 2026-12-03-149]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; background: #0d2f1d; color: #f2f2e8; }
@@ -260,7 +260,7 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
 <body>
 <div id="net-banner" class="hidden">中継との接続が切れました。再接続しています…</div>
 <header>
-  <h1>変則麻雀<span class="build">build 2026-12-03-148</span></h1>
+  <h1>変則麻雀<span class="build">build 2026-12-03-149</span></h1>
   <div class="head-btns">
     <button id="btn-credit">クレジット</button>
     <button id="btn-rules">ルール詳細</button>
@@ -2094,7 +2094,9 @@ function fitModalViewport() {
   modal.style.height = vv.height + 'px';
   box.style.maxHeight = Math.max(200, Math.floor(vv.height - 16)) + 'px';
 }
+var modalOpenedAt = 0; // モーダルを開いた時刻 (開いた直後のキーで即確定しないための判定用)
 function showModal(html, focusFirst) {
+  modalOpenedAt = Date.now();
   doubtFocusKey = null; // モーダルが開いたらキーボードはモーダル側に渡す
   $('modal-box').innerHTML = html; $('modal').classList.remove('hidden');
   // 前のモーダルのスクロール位置が残ると、結果画面の手牌 (先頭) が画面外になるため必ず先頭に戻す
@@ -8389,6 +8391,12 @@ document.addEventListener('keydown', function (e) {
   if (ae && ae.classList && ae.classList.contains('doubt-btn') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); ae.click(); return; }
   var cbtns = choiceButtonsNow();
   if (cbtns && cbtns.length) {
+    // モーダルが開いた直後 (300ms以内) の確定キーと、キーリピートの確定キーは飲み込む。
+    // 捨て牌の Enter のリピート/二度押しが、開いたばかりのモーダル (特技取得など) を
+    // 本人が見る前に初期フォーカスのまま確定してしまうため (bd報告 2026-12-03)
+    var modalElK = $('modal');
+    var isConfirmKey = ('123456789'.indexOf(e.key) >= 0) || e.key === 'Enter' || e.key === ' ';
+    if (modalElK && !modalElK.classList.contains('hidden') && isConfirmKey && (e.repeat || Date.now() - modalOpenedAt < 300)) { e.preventDefault(); return; }
     var numIdx = '123456789'.indexOf(e.key);
     if (numIdx >= 0 && numIdx < cbtns.length) { e.preventDefault(); cbtns[numIdx].click(); return; }
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
