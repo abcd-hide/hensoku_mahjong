@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>変則麻雀 [build 2026-12-03-147]</title>
+<title>変則麻雀 [build 2026-12-03-148]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; background: #0d2f1d; color: #f2f2e8; }
@@ -260,7 +260,7 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
 <body>
 <div id="net-banner" class="hidden">中継との接続が切れました。再接続しています…</div>
 <header>
-  <h1>変則麻雀<span class="build">build 2026-12-03-147</span></h1>
+  <h1>変則麻雀<span class="build">build 2026-12-03-148</span></h1>
   <div class="head-btns">
     <button id="btn-credit">クレジット</button>
     <button id="btn-rules">ルール詳細</button>
@@ -2094,7 +2094,7 @@ function fitModalViewport() {
   modal.style.height = vv.height + 'px';
   box.style.maxHeight = Math.max(200, Math.floor(vv.height - 16)) + 'px';
 }
-function showModal(html) {
+function showModal(html, focusFirst) {
   doubtFocusKey = null; // モーダルが開いたらキーボードはモーダル側に渡す
   $('modal-box').innerHTML = html; $('modal').classList.remove('hidden');
   // 前のモーダルのスクロール位置が残ると、結果画面の手牌 (先頭) が画面外になるため必ず先頭に戻す
@@ -2105,7 +2105,9 @@ function showModal(html) {
   Array.prototype.forEach.call(btns, function (b, i) {
     if (!b.querySelector('.kbd-hint')) { var sp = document.createElement('span'); sp.className = 'kbd-hint'; sp.textContent = String(i + 1); b.insertBefore(sp, b.firstChild); }
   });
-  var foc = passButtonOf(btns) || $('btn-next-hand') || $('modal-box').querySelector('button[data-mi]') || btns[0];
+  // focusFirst: 「得る」系のモーダル (特技取得など) ではパス側をデフォルトにしない。
+  // 「取得しない」がパス扱いでデフォルトになり、Enter で無言で取り逃がしていた (bd報告 2026-12-03)
+  var foc = (focusFirst ? $('modal-box').querySelector('button[data-mi]') : null) || passButtonOf(btns) || $('btn-next-hand') || $('modal-box').querySelector('button[data-mi]') || btns[0];
   // preventScroll: フォーカスでモーダルが末尾ボタンまでスクロールし、結果画面の手牌が
   // 画面外に押し出されるのを防ぐ (スマホで手牌が見えなかった原因)
   if (foc) foc.focus({ preventScroll: true });
@@ -2143,7 +2145,7 @@ function toggleBoardView() {
   if (b) b.textContent = on ? (b.getAttribute('data-back') || '結果を見る') : '場を見る';
   fitBoardToView(on);
 }
-function modalChoice(html, buttons) {
+function modalChoice(html, buttons, opts) {
   // ネット対戦: 対象席がリモートならモーダルをプロンプトとしてゲストへ転送する
   var timedLocal = false;
   if (typeof NET !== 'undefined' && NET && NET.mode === 'host' && NET.promptSeat != null) {
@@ -2151,7 +2153,7 @@ function modalChoice(html, buttons) {
     if (nseat2 !== 0) return netPromptModal(nseat2, html, buttons);
     timedLocal = !NET.resultWait; // 席0 (ホスト本人) の判断モーダルは持ち時間の対象にする
   }
-  showModal('<div id="modal-result">' + html + '</div><div class="modal-btns"><button id="btn-board-view" class="sub" data-back="判断に戻る">場を見る</button>' + buttons.map(function (b, i) { return '<button data-mi="' + i + '"' + (b.cls ? ' class="' + b.cls + '"' : '') + '>' + b.label + '</button>'; }).join('') + '</div>');
+  showModal('<div id="modal-result">' + html + '</div><div class="modal-btns"><button id="btn-board-view" class="sub" data-back="判断に戻る">場を見る</button>' + buttons.map(function (b, i) { return '<button data-mi="' + i + '"' + (b.cls ? ' class="' + b.cls + '"' : '') + '>' + b.label + '</button>'; }).join('') + '</div>', !!(opts && opts.focusFirst));
   $('btn-board-view').addEventListener('click', toggleBoardView);
   return new Promise(function (resolve) {
     var wrapped = function (v) { if (G.modalTimerResolve === wrapped) { G.modalTimerResolve = null; G.modalTimerButtons = null; } hideModal(); resolve(v); };
@@ -2587,6 +2589,7 @@ var prevPending = G.pending;
 G.pending = { buttons: buttons, resolve: function (v) { G.pending = prevPending; G.discardWait = null; resolve({ button: v});}};
 renderActions();
 }
+renderAll(); // discardWait を立てた後に描き直さないと、番の初めにキー選択カーソルが出ない (bd報告 2026-12-03)
 });
 }
 G.pendingDiscard = null;
@@ -2733,7 +2736,7 @@ free.map(function (a) { return '<div><b>' + a.name + '</b> - ' + a.desc + '</div
 var buttons = free.map(function (a) { return { label: a.name, value: a.id};});
 buttons.push({ label: '取得しない', value: null});
 NET.promptSeat = pi; // ネット対戦: 取得を聞くのは捨てる本人 (リモート席なら転送される)
-return modalChoice(html, buttons);
+return modalChoice(html, buttons, { focusFirst: true }); // 「取得しない」をデフォルトにしない (Enter で取り逃がすため)
 }
 function onHumanTileClick(tileId) {
 if (!G) return;
@@ -3101,6 +3104,7 @@ async function pickDiscardSimple(pi, opts) {
         G.pending = { buttons: buttons, resolve: function (v) { G.pending = prevPending; G.discardWait = null; resolve({ button: v }); } };
         renderActions();
       }
+      renderAll(); // discardWait を立てた後に描き直さないと、番の初めにキー選択カーソルが出ない (bd報告 2026-12-03)
     });
     G.pendingDiscard = null;
     if (picked.button) {
@@ -7235,6 +7239,7 @@ async function sashiGetDiscard(pi) {
         G.pending = { buttons: buttons, resolve: function (v) { G.pending = prevPending; G.discardWait = null; resolve({ button: v }); } };
         renderActions();
       }
+      renderAll(); // discardWait を立てた後に描き直さないと、番の初めにキー選択カーソルが出ない (bd報告 2026-12-03)
     });
     G.pendingDiscard = null;
     if (picked.button) {
@@ -7425,7 +7430,7 @@ if ((sh < before || (valuable && sh <= before)) && sh < bestSh) { best = opt; be
 return best;
 }
 async function executeWildCall(ci, fromPi, tile, opt) {
-if (opt && opt.kind) speakCall(opt.kind === 'pon' ? 'ポン' : opt.kind === 'chi' ? 'チー' : 'カン');
+if (opt && opt.callKind) speakCall(opt.callKind === 'pon' ? 'ポン' : opt.callKind === 'chi' ? 'チー' : 'カン'); // 選択肢の種別は callKind (従来 opt.kind を見ていて万能鳴きが常に無音だった, bd報告 2026-12-03)
 var p = G.players[ci], from = G.players[fromPi];
 var drec = from.discards[from.discards.length - 1];
 if (drec && drec.tile.id === tile.id) { from.discards.pop(); drec.called = true; }
@@ -7516,7 +7521,7 @@ if (have[a] && have[b] && MJ.SUIT(a) === MJ.SUIT(t) && MJ.SUIT(b) === MJ.SUIT(t)
 return out.filter(function (sb) { return !chiStrands(p, t, sb); });
 }
 async function executeCall(ci, fromPi, tile, kind, seqBase) {
-speakCall(kind === 'pon' ? 'ポン' : 'チー');
+speakCall(kind === 'pon' ? 'ポン' : kind === 'kan' ? 'カン' : 'チー');
 if (S.variant === 'group') G.players.forEach(function (q) { q.ippatsu = false; });
 var p = G.players[ci], from = G.players[fromPi];
 var drec = from.discards[from.discards.length - 1];
