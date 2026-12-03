@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>変則麻雀 [build 2026-12-03-146]</title>
+<title>変則麻雀 [build 2026-12-03-147]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; background: #0d2f1d; color: #f2f2e8; }
@@ -140,6 +140,7 @@ legend { font-weight: bold; padding: 0 6px; }
 .tile.called { opacity: .45; }
 .tile.riichi-d { transform: rotate(90deg); margin: .72em .55em; }
 .tile.protected img { outline: 2px solid #7ec8ff; outline-offset: -2px; }
+.tile.uno-top img { outline: 3px solid #ef5350; outline-offset: -3px; box-shadow: 0 0 7px rgba(239, 83, 80, .95); border-radius: 14%; }
 /* ツモ牌の枠は廃止 (bd指示 2026-11-19): 一番右の位置と間隔で分かるため、
    枠は「今選択している牌」(key-selected) だけにする */
 /* スマホ等では選択枠も出さない (bd指示 2026-11-19) */
@@ -259,7 +260,7 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
 <body>
 <div id="net-banner" class="hidden">中継との接続が切れました。再接続しています…</div>
 <header>
-  <h1>変則麻雀<span class="build">build 2026-12-03-146</span></h1>
+  <h1>変則麻雀<span class="build">build 2026-12-03-147</span></h1>
   <div class="head-btns">
     <button id="btn-credit">クレジット</button>
     <button id="btn-rules">ルール詳細</button>
@@ -1603,7 +1604,7 @@ function nextHand(first) {
   G.players.forEach(function (p) { sortHand(p); });
   G.current = G.dealer;
   log('―― ' + roundName() + (G.honba ? ' ' + G.honba + '本場' : '') + ' 開始 ――');
-  G.discardStream = []; G.forcedTurns = null; G.shibari = null; G.lastRevolutionEnd = 0; G.shibariRestrict = null; G.justCalledPi = null; G.unoDir = 1; G.unoTop = null; G.unoPending = 0; G.unoPending4 = false; G.chainOut = {}; G.chainPending = {}; G.chainContinued = false; G.chainLastTeam = -1; G.chainResumePi = 0; G.chainWinOrder = []; G.bridgeNoRon = null; G.bridgePlayed = {}; G.napoleon = null; G.napoleonPhaseDone = false; G.napoleonStarter = -1; G.narabeBoard = { man: { counts: {}, jokers: {} }, pin: { counts: {}, jokers: {} }, sou: { counts: {}, jokers: {} }, honor: { counts: {}, jokers: {} } }; G.narabeRowsDone = 0; G.narabeRowDone = {}; G.narabeSelected = null;
+  G.discardStream = []; G.forcedTurns = null; G.shibari = null; G.lastRevolutionEnd = 0; G.shibariRestrict = null; G.justCalledPi = null; G.unoDir = 1; G.unoTop = null; G.unoTopIds = []; G.unoPending = 0; G.unoPending4 = false; G.chainOut = {}; G.chainPending = {}; G.chainContinued = false; G.chainLastTeam = -1; G.chainResumePi = 0; G.chainWinOrder = []; G.bridgeNoRon = null; G.bridgePlayed = {}; G.napoleon = null; G.napoleonPhaseDone = false; G.napoleonStarter = -1; G.narabeBoard = { man: { counts: {}, jokers: {} }, pin: { counts: {}, jokers: {} }, sou: { counts: {}, jokers: {} }, honor: { counts: {}, jokers: {} } }; G.narabeRowsDone = 0; G.narabeRowDone = {}; G.narabeSelected = null;
   // ダウト追加ルール: 割れ目を毎局ランダムに1人選ぶ (bd指示 2026-11-23)
   G.doubtWareme = (isDoubtVariant() && S.doubtExtraWareme) ? Math.floor(Math.random() * NP()) : -1;
   if (G.doubtWareme >= 0) log('ダウト割れ目: ' + G.players[G.doubtWareme].name + '（この人が関係するダウトの点数は全て2倍）');
@@ -1969,7 +1970,7 @@ function renderAll() {
     // ネット対戦: 切断中のリモート席にはバッジを出す (状態は G.netSeats、ホストが管理しスナップショットで配る)
     if (typeof NET !== 'undefined' && NET && NET.mode !== 'off' && G.netSeats && G.netSeats[pi] && G.netSeats[pi].remote && !G.netSeats[pi].connected) flags += '<span class="net-down">切断中（CPU代打ち）</span>';
     var pond = p.discards.map(function (d) {
-      return tileHTML(d.tile, { small: true, extra: ((d.riichi || d.stacked) ? 'riichi-d' : '') + (d.called ? ' called' : '') + (d.protected ? ' protected' : '') });
+      return tileHTML(d.tile, { small: true, extra: ((d.riichi || d.stacked) ? 'riichi-d' : '') + (d.called ? ' called' : '') + (d.protected ? ' protected' : '') + ((S.variant === 'uno' && G.unoTopIds && G.unoTopIds.indexOf(d.tile.id) >= 0) ? ' uno-top' : '') });
     }).join('');
     // 捨て牌が増えたら1行の枚数を増やして、手牌と重ならないようにする (19+: 9枚/行, 28+: 12枚/行・牌も小さく)
     var pondCls = p.discards.length >= 28 ? 'pond wide2' : (p.discards.length >= 19 ? 'pond wide' : 'pond');
@@ -3346,10 +3347,21 @@ async function roundExchange() {
   // パスで受け取った牌でカンできる場合 (暗槓/加槓) は、捨てる前に宣言できる (4枚ヅモのドラフト後と同じ扱い)
   for (var ki2 = 0; ki2 < NP(); ki2++) {
     var kp = G.players[ki2];
-    if (kp.riichi) continue;
     if (preWins.some(function (w) { return w.pi === ki2; })) continue;
     G.current = ki2;
-    var pd = computePostDraw(ki2);
+    var pd;
+    if (kp.riichi) {
+      // リーチ中の交換直後のカン (bd決定 2026-12-02): ツモ時と同じく「待ちが
+      // 変わらない場合のみ可」。ただしこの時点の G.lastDrawn は前ラウンドの
+      // 古いツモ牌なので、受け取った牌をツモ牌とみなして computePostDraw の
+      // riichiKanOk に判定させる。受け取った牌が無い場合は基準が取れないので
+      // カンを出さない
+      if (!received[ki2]) continue;
+      var savedLD = G.lastDrawn;
+      G.lastDrawn = received[ki2];
+      pd = computePostDraw(ki2);
+      G.lastDrawn = savedLD;
+    } else pd = computePostDraw(ki2);
     if (!pd.kans.length) continue;
     var doKan = false;
     if (kp.isHuman) {
@@ -3365,6 +3377,7 @@ async function roundExchange() {
       var rb = await executeKan(ki2, pd.kans[0]);
       if (rb) return 'win'; // 槍槓ロンが内部で処理された
       await doDraw(ki2, true);
+      if (kp.riichi) kp.extraTileId = G.lastDrawn ? G.lastDrawn.id : kp.extraTileId; // 嶺上牌が次の「余り牌」になる
       var pd2 = computePostDraw(ki2);
       if (pd2.ev) { preWins.push({ pi: ki2, ev: pd2.ev, kind: 'tsumo', tile: G.lastDrawn }); log(kp.name + ' は嶺上ツモ宣言'); }
     }
@@ -6059,12 +6072,15 @@ function unoApplyBatch(pi, tiles, opts) {
   opts = opts || {};
   var p = G.players[pi];
   playTileSound();
+  var appliedIds = [];
   tiles.forEach(function (tile, i) {
     var ix = p.hand.indexOf(tile);
     if (ix < 0) return; // 手牌にない牌 (二重選択など) は捨て牌にも入れない
     p.hand.splice(ix, 1);
     p.discards.push({ tile: tile, riichi: !!opts.declareRiichi && i === 0, called: false, wild: false });
+    appliedIds.push(tile.id);
   });
+  if (appliedIds.length) G.unoTopIds = appliedIds; // 最後に捨てられた牌 = 次の捨て牌を制限する牌 (bd要望 2026-12-01)
   if (opts.declareRiichi) { p.riichi = true; p.ippatsu = true; p.score -= 1000; G.kyotaku++; }
   else if (p.riichi) p.ippatsu = false;
   sortHand(p);
@@ -6303,6 +6319,7 @@ async function unoTurn(pi) {
   if (choice.action === 'draw') {
     var drawn = await doDraw(pi, false);
     if (!drawn) { await doRyukyoku(); return 'win'; }
+    log(p.name + ' は1枚引いた'); // 引いたことがログに残らないと「ツモしていない」ように見える (bd観察 2026-12-01)
     var ev = evalUno(p, null, true);
     if (ev) {
       var declare = true;
