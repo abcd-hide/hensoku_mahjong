@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>変則麻雀 [build 2026-12-01-145]</title>
+<title>変則麻雀 [build 2026-12-03-146]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; background: #0d2f1d; color: #f2f2e8; }
@@ -60,7 +60,6 @@ legend { font-weight: bold; padding: 0 6px; }
 #wall-info { font-size: 1.45em; color: #ffe9a8; }
 #dora-info { font-size: 1.3em; display: flex; align-items: center; gap: .45em; }
 #dora-tiles { display: flex; gap: .22em; }
-#dora-tiles .tile.kan-dora img { outline: 3px solid #ffd76a; outline-offset: -3px; border-radius: 14%; }
 #variant-info { font-size: 1.12em; color: #cfe3d2; }
 #center51 { display: flex; gap: .3em; align-items: center; }
 #center51:empty { display: none; }
@@ -260,7 +259,7 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
 <body>
 <div id="net-banner" class="hidden">中継との接続が切れました。再接続しています…</div>
 <header>
-  <h1>変則麻雀<span class="build">build 2026-12-01-145</span></h1>
+  <h1>変則麻雀<span class="build">build 2026-12-03-146</span></h1>
   <div class="head-btns">
     <button id="btn-credit">クレジット</button>
     <button id="btn-rules">ルール詳細</button>
@@ -1348,7 +1347,7 @@ var VARIANT_DESC = {
   napoleon: '配牌後にビット（点数＋切札。強さはノートランプ＞字牌＞萬子＞筒子＞索子）でナポレオンを決める。ナポレオンは裏ドラ牌を1枚仕込むことができ、副官牌を指定する（持ち主が秘密の副官）。全員4枚ツモって13枚に切り、ナポレオンの下家から開始。ナポレオンはビット以上の点数でないと上がれない。切札の色の面子を自力でそろえるとドラ1扱い（鳴いた面子とロンで当たった面子は除く）。ロンのときは追加移動: ナポレオン軍のロンなら振り込み者がナポレオンへ1/2・副官へ1/4を追加で払い、反乱軍のロンならナポレオンが1/2・副官が1/4を上がった人へ払う。',
   narabe: '捨て牌が5/10/15枚になるたび、その枚数だけ手牌をオープン（足りない分は1枚1000点を供託、リーチ後はオープン免除で供託のみ）。通常の捨て牌の代わりに右側パネルのボードへ7並べ式に並べられる（数牌は5から、字牌は北から、同じ種類は1枚まで）。リーチで切る牌が並べられる場合は並べてリーチもできる。メンツを一気に並べると2枚ツモる。並べた牌も鳴き/ロン可（メンツはロンのみ）。列を完成させると1000→2000→3000オール。ジョーカー4枚入り（単独では置けず、今並べられる位置の1つ先の牌やメンツと一緒に置く。置いた分だけツモる。誰かの河に捨てて交換も可）。食い上がり（鳴き1つ=+1翻）採用。',
   bridge: '配牌は全員13枚。親から4枚を1枚ずつドラフトし、取った人から順に1枚ずつ捨ててトリックテイキングで勝者を決め、勝者が次の4枚を取る。フォロー義務なし。強さは 自分の風牌（最強）＞ドラ＞セーム1（全員同種のときの1）＞ドラの色違い＞数牌（大）＞字牌。特典のない字牌は勝敗無関係。ポン/チー可。この順でまだ捨てていない人は先手の牌で上がれない（フリテンにはなる）。',
-  chain: 'タッグが基本。ツモ後に相方と1枚交換してから捨てる。リーチ/「固定」した人はツモ牌を相方と交換して受け取った牌を切り、その相方は交換しない。上がると「チェイン（続行）」か「ストップ（局終了）」を宣言し、相手チームは2人×2000点で却下できる（チェイン却下=その上がりのみ成立、ストップ却下=+1翻で保留し続行）。チェイン中に相方が上がると最初の翻数が加算される。混清は-1翻、国士は8翻、二人の色数の合計7色で+1翻/8色で+2翻（レインボー）。方式は設定で現行/改正案（ストップ却下3000点・+1翻なし）/改善案（宣言・却下なし、1-3人目のペアはボーナス半分・切り上げ）から選べます。',
+  chain: 'タッグが基本。ツモ後に相方と1枚交換してから捨てる。リーチ/「固定」した人はツモ牌を相方と交換して受け取った牌を切り、その相方は交換しない。上がると「チェイン（続行）」か「ストップ（局終了）」を宣言し、相手チームは2人×2000点で却下できる（チェイン却下=その上がりのみ成立、ストップ却下=+1翻で保留し続行）。チェイン中に相方が上がると最初の翻数が加算される。混清は-1翻、国士は8翻、二人の色数の合計7色で+1翻/8色で+2翻（レインボー）。方式は設定で現行/改正案（最初のチームのストップ却下3000点・+1翻なし、2チーム目は2000点）/改善案（宣言・却下なし、1-3人目のペアはボーナス半分・切り上げ）から選べます。',
   uno: '自分の番はツモか捨てるのどちらか1つだけ。捨て牌は直前の捨て牌と同じ種類か同じ数字のみ。白は筒子の0、發は索子の0、中は萬子の0。東はDraw4、南・西・北はワイルド（東南西北はいつでも出せて、次の種類を選べる）、1はスキップ、2はDraw2、9はリバースで、Drawは引くまで蓄積される（Draw2には2か東、Draw4には東でのみカウンター可）。同じ数字（と風牌同士）は何枚でもまとめて捨てられる。上がりは手牌2/5/8/11/14枚のとき可能で、3枚少ないごとに-1翻。手牌を捨て切るUNO上がりは、1枚で宣言していれば満貫、なければ3900点。リーチ後は制限なしでDrawも効かない。',
   poverty: '前局の勝者が大富豪、振り込み者が大貧民となり、配牌後に交換を行う（ツモなら全員と1枚ずつ、流局ならテンパイ=富豪/ノーテン=貧民）。大富豪は欲しい牌を1種宣言でき、あげる側はあればその牌、無ければドラに一番近い牌を出す。大富豪の白はマイナス1翻なしのオールマイティ。8切り=もう1回自分の番、革命=同数4枚か同種連番4枚を続けると自分の番が4回、縛り=同種3連続でその種かツモ切りだけになる。',
   group: '対面と2対2のチーム戦。捨て牌の種類で次のツモ番が決まる（字牌=自分、萬子=下家、筒子=対面、索子=上家）。筒子のメンゼンメンツは+1翻（マル、ロンで完成した分は除く）、字牌の役は全て2倍。一発は誰かが鳴くまで続き、最終順位点込みのチーム合計で勝敗を決める。'
@@ -1931,7 +1930,7 @@ function renderAll() {
   $('round-info').textContent = roundName() + (G.honba ? '・' + G.honba + '本場' : '');
   $('wall-info').textContent = '山 残り ' + G.wall.length + '枚 ・ 供託 ' + (G.kyotaku * 1000) + '点';
   $('dora-label').textContent = 'ドラ表示' + (G.kanDoraCount ? '（槓ドラ+' + G.kanDoraCount + '）' : '');
-  $('dora-tiles').innerHTML = G.doraIndicators.map(function (t, di2) { return tileHTML(t, { small: true, extra: di2 > 0 ? 'kan-dora' : '' }); }).join('');
+  $('dora-tiles').innerHTML = G.doraIndicators.map(function (t) { return tileHTML(t, { small: true }); }).join('');
   var c51el = $('center51');
   if (c51el) {
     var centerTiles = S.variant === 'fiftyone' ? G.center51 : ((S.variant === 'fourdraw' || S.variant === 'bridge') ? G.draftBatch : null);
@@ -4202,7 +4201,7 @@ async function doubtCallPhaseInner(pi, tile) {
 /* ---------- ロン (嘘可) ---------- */
 async function doubtSettleRon(qi, pi, tile, trueEv, fakeEv, doubtIt, houtei) {
   var q = G.players[qi], discarder = G.players[pi];
-  function finishWith(ev, note, extraHtml) {
+  function finishWith(ev, note, extraHtml, jNet) {
     var pay = adjustPayment(discarder, q, ev.score.total + G.honba * 300);
     discarder.score -= pay; q.score += pay;
     if (G.kyotaku) { q.score += G.kyotaku * 1000; G.kyotaku = 0; }
@@ -4210,6 +4209,13 @@ async function doubtSettleRon(qi, pi, tile, trueEv, fakeEv, doubtIt, houtei) {
     log(q.name + ' ロン上がり ' + hanText(ev) + ' ' + pay + '点' + (note ? '（' + note + '）' : ''));
     var html = winDetailHTML(q, ev, q.name + ' ロン上がり', { kind: 'ron', tile: tile, fromName: discarder.name }) +
       '<p>' + discarder.name + ' から ' + pay + '点</p>' + (note ? '<p>（' + note + '）</p>' : '') + (extraHtml || '');
+    if (jNet) {
+      // 最終的な点数のやり取りには、別判定分も含めた合計を出す (bd指示 2026-12-03)
+      var total = pay + jNet;
+      html += total >= 0
+        ? '<p><b>別判定を含めた合計: ' + discarder.name + ' から ' + q.name + ' に ' + total + '点</b></p>'
+        : '<p><b>別判定を含めた合計: ' + q.name + ' から ' + discarder.name + ' に ' + (-total) + '点</b></p>';
+    }
     return finishHand({ winner: qi, ev: ev, html: html, multiWinners: [qi] });
   }
   // 追加ルール「ダウトロン固定2000点」 (原典): ダウトの成否は上がりの精算とは別判定で2000点固定。
@@ -4220,11 +4226,11 @@ async function doubtSettleRon(qi, pi, tile, trueEv, fakeEv, doubtIt, houtei) {
     if (fake) {
       q.score -= j; discarder.score += j;
       log(q.name + ' のロンは嘘だった（ダウト別判定: ' + discarder.name + ' に ' + j + '点）');
-      return q.name + ' は嘘ロンだったので、別判定で ' + discarder.name + ' に ' + j + ' 点を支払いました';
+      return { text: q.name + ' は嘘ロンだったので、別判定で ' + discarder.name + ' に ' + j + ' 点を支払いました', net: -j };
     }
     discarder.score -= j; q.score += j;
     log(discarder.name + ' のダウトは失敗（ダウト別判定: ' + q.name + ' に ' + j + '点）');
-    return discarder.name + ' はダウト失敗の別判定で ' + q.name + ' に ' + j + ' 点を支払いました';
+    return { text: discarder.name + ' はダウト失敗の別判定で ' + q.name + ' に ' + j + ' 点を支払いました', net: j };
   }
   // ウーソーは「鳴きとロンあわせて」数える (原典)。両面待ちをダウトされて本物として
   // 精算する場合も、ロンの嘘 (+1) を入れたウーソー評価と比べて高い方を採る
@@ -4244,9 +4250,9 @@ async function doubtSettleRon(qi, pi, tile, trueEv, fakeEv, doubtIt, houtei) {
     }
     if (doubtIt && S.doubtExtraRon) {
       // 追加ルール: 嘘ロンでも上がり自体は通常精算し、ダウトの成否は別判定で処理する
-      var noteJ = doubtRonJudgment(true);
+      var jR = doubtRonJudgment(true);
       if (doubtTobiCheck()) return true;
-      await finishWith(evF, '嘘ロン（追加ルール: 通常精算＋別判定）', '<p>' + noteJ + '</p>');
+      await finishWith(evF, '嘘ロン（追加ルール: 通常精算＋別判定）', '<p>' + jR.text + '</p>', jR.net);
       return true;
     }
     if (doubtIt) {
@@ -4283,9 +4289,9 @@ async function doubtSettleRon(qi, pi, tile, trueEv, fakeEv, doubtIt, houtei) {
     if (doubtIt) {
       if (S.doubtExtraRon) {
         // 追加ルール: 本物として通常精算 (ドラ+1なし) + 別判定
-        var noteJ2 = doubtRonJudgment(false);
+        var jR2 = doubtRonJudgment(false);
         if (doubtTobiCheck()) return true;
-        await finishWith(usoBonusOr(trueEv), 'ダウトされたが本当（追加ルール: 別判定）', '<p>' + noteJ2 + '</p>');
+        await finishWith(usoBonusOr(trueEv), 'ダウトされたが本当（追加ルール: 別判定）', '<p>' + jR2.text + '</p>', jR2.net);
         return true;
       }
       var evT2 = usoBonusOr(doubtPlusOneDora(trueEv, qi, false));
@@ -4304,9 +4310,9 @@ async function doubtSettleRon(qi, pi, tile, trueEv, fakeEv, doubtIt, houtei) {
     if (doubtIt) {
       if (S.doubtExtraRon) {
         // 追加ルール: 本物として通常精算 (ドラ+1なし) + 別判定
-        var noteJ3 = doubtRonJudgment(false);
+        var jR3 = doubtRonJudgment(false);
         if (doubtTobiCheck()) return true;
-        await finishWith(trueEv, 'ダウト失敗（追加ルール: 別判定）', '<p>' + noteJ3 + '</p>');
+        await finishWith(trueEv, 'ダウト失敗（追加ルール: 別判定）', '<p>' + jR3.text + '</p>', jR3.net);
         return true;
       }
       var evT = doubtPlusOneDora(trueEv, qi, false);
@@ -5497,8 +5503,8 @@ async function playLoopBridge() {
    混一色/清一色は-1翻、国士無双は8翻。両パートナーの色数 (萬/筒/索/字) の合計が
    7色で+1翻、8色で+2翻 (レインボー)。
    方式は設定 S.chainMode で選べる (bd指示 2026-11-23): 'current' 現行 (上記)、
-   'revised' 改正案2003 (ストップ却下は3000点ずつ・+1翻なし。原典の作例で相方の
-   ストップ却下も 2000(3000) と書かれているため全てのストップ却下に適用)、
+   'revised' 改正案2003 (ストップ却下は「初めにあがったチーム」の分のみ3000点、
+   2チーム目は2000点。+1翻はどちらもなし。bd決定 2026-12-03)、
    'improved' 改善案2024 (宣言・却下なし。どちらかのチームが2人上がるまで続け、
    ボーナスは 1-2人目ペア=満額 / 1-3人目ペア=半分・切り上げ / 2-3人目ペア=なし)。 */
 function chainPartner(pi) { return (pi + 2) % NP(); }
@@ -5647,10 +5653,16 @@ async function chainAskDeclaration(win) {
   await sleep(200);
   return playerShanten(partner) <= 2 ? 'chain' : 'stop';
 }
-async function chainAskRejection(win, decl) {
+function chainRejAmt(decl, isFirstWin) {
+  // ストップ却下の額: 現行は2000点。改正案は「初めにあがったチーム」の
+  // ストップ却下のみ3000点 (2チーム目は2000点のまま)、+1翻はどちらもなし
+  // (bd決定 2026-12-03)
+  if (decl === 'stop' && S.chainMode === 'revised') return isFirstWin ? 3000 : 2000;
+  return 2000;
+}
+async function chainAskRejection(win, decl, rejAmt) {
   var oppTeam = [0, 1, 2, 3].filter(function (i) { return i % 2 !== win.pi % 2; });
   var winner = G.players[win.pi];
-  var rejAmt = (decl === 'stop' && S.chainMode === 'revised') ? 3000 : 2000; // 改正案: ストップ却下は3000点
   if (oppTeam.some(function (i) { return G.players[i].isHuman; })) {
     // ネット対戦で相手チームに人間が複数いる場合は、ローカル席を優先し、次に先の席が決める
     NET.promptSeat = oppTeam.indexOf(0) >= 0 && G.players[0].isHuman ? 0 : oppTeam.find(function (i) { return G.players[i].isHuman; });
@@ -5743,6 +5755,9 @@ async function chainHandleWin(win) {
   var pi = win.pi, p = G.players[pi], partnerPi = chainPartner(pi);
   G.chainPending = G.chainPending || {};
   G.chainOut = G.chainOut || {};
+  G.chainWinOrder = G.chainWinOrder || [];
+  G.chainWinOrder.push(pi);
+  var isFirstWin = G.chainWinOrder.length === 1; // この局で初めにあがったチームか
   var pendingPartner = G.chainPending[partnerPi];
   if (pendingPartner && pendingPartner.mode === 'chain') {
     var rainbow = chainRainbowBonus(pi);
@@ -5760,8 +5775,8 @@ async function chainHandleWin(win) {
   }
   var decl = await chainAskDeclaration(win);
   log(p.name + ' は「' + (decl === 'chain' ? 'チェイン' : 'ストップ') + '」を宣言した');
-  var rejected = await chainAskRejection(win, decl);
-  var rejAmt = (decl === 'stop' && S.chainMode === 'revised') ? 3000 : 2000; // 改正案: ストップ却下は3000点・+1翻なし
+  var rejAmt = chainRejAmt(decl, isFirstWin);
+  var rejected = await chainAskRejection(win, decl, rejAmt);
   log('相手チームは' + (rejected ? '却下した（各' + rejAmt + '点支払い）' : '認めた'));
   if (rejected) {
     [0, 1, 2, 3].filter(function (i) { return i % 2 !== pi % 2; }).forEach(function (i) { G.players[i].score -= rejAmt; });
@@ -9699,7 +9714,7 @@ var RULE_PAGES = [
   "body": "<p>このゲームでは対面にいる人が仲間であり、２対２で勝負する。<br>得点のつけ方での注意点は、ドボン点(ハコテンによるペナルティ)が丘(トップ賞)よりも大きくしておく事である。<br>最終的に一位から四位で順位点を加算してから二人の点数を合計して多いほうのチームが勝ちである。\n</p><br><p>この麻雀ではツモった後に対面にいる人と１牌を伏せて交換してから捨てる(例外として親のみ初めに捨てる前にも交換する)。<br>ただし、立直後は立直者のパートナーは交換せず(ツモって捨てるだけ)、<br>立直者はツモった牌で上がりを宣言しなかった場合はその牌をパートナーと交換する。\n</p><p>また、この麻雀では立直とは別に、牌を捨てるときに「固定」を宣言することができ、それ以降は上の立直者と同じ処理をすることになる。<br>この「固定」はないている場合でも宣言することができる。\n</p><br><p>次に、上がったときに(ツモの場合はその牌を開けて)、パートナーと相談(会話はよいが手牌を見ることはできない、<br>そのときの会話は相手にも公開される)した上で「チェイン」か「ストップ」を選択して、宣言する。<br>宣言した後に手牌を全て開ける。ここで、「チェイン」を宣言した場合はゲームは続行し(裏ドラはその局が終わるまで見てはいけない)、<br>相手の上がりを挟まずにパートナーが上がった場合は初めに上がった人の翻数を後に上がったパートナーの上がりに足して計算する(例は後述)。<br>この場合、上がった人はその後のゲームには参加できないため、上がったチームのパートナーは<br>自分の番に普通の麻雀どおり、交換なしでツモって捨てるだけになる。<br>「ストップ」を宣言した場合はその局はそこで終了し、その人の上がりとなる。<br>この選択はどちらかのチームが二人上がる前ならば上がりの度に毎回することになる。<br>また、複数のチームの人が上がった場合、最後に上がった人のチームの全ての上がりのみが成立する。\n</p><p>「チェイン」か「ストップ」を宣言されたときに相手チームはチームの二人がそれぞれ上がった人に２０００点ずつ渡し却下することができる。<br>「チェイン」を却下するとき、その上がりのみが成立する。<br>「ストップ」を却下するとき、その上がりは１翻加えた上がりとして考え、ゲームは続行する。<br>このときには「チェイン」ではないので、仮にそのチームが続けて上がった場合でも<br>「チェイン」のような翻数のボーナスはその上がりのチームには発生しない。\n</p><p>この麻雀では混一色と清一色は１翻マイナス扱いであり国士無双は８翻。<br>また、字牌、萬子、筒子、索子をそれぞれ１色と考えて、<br>局の終了時にパートナーと二人で合わせて７色あったら上がりが成立した人は１翻、８色あったら２翻の役がつく(レインボー)。</p><p>\n例えば、まずA氏が以下の手で上がったとする。\n<div class=\"rule-tiles\">\n{{tile:10}}{{tile:11}}{{tile:12}}\n{{tile:14}}{{tile:15}}{{tile:16}}\n{{tile:22}}{{tile:23}}{{tile:24}}\n{{tile:25}}{{tile:25}}{{tile:1}}\n{{tile:2}}&nbsp&nbsp{{tile:3}}(リーチロン)\n&nbsp&nbsp{{tile:1}}(ドラ){{tile:33}}(裏ドラ)\n</div><p>メンタンピンドラ１で満貫である。ここで、A氏のパートナーと相談し、\n<ul>\n<li>チェインを宣言したとする。\n<ul>\n<li>この宣言を相手チームが却下した場合、相手チームの二人はA氏にそれぞれ2000点ずつ支払う。<br>また、このA氏の上がりが認められる。特殊役のレインボーは上がりが認められた瞬間に判定するので、<br>このときに、A氏のパートナーの手牌に４種類(マンズ、ピンズ、ソウズ、字牌)の牌があれば７色レインボーとして（今は意味が無いが）１翻増しになる。\n<li>この宣言が許可された場合、ゲームは続行する。<br>ただし、先ほど述べたようにA氏のパートナーの手番では交換はできず、<br>普通の麻雀どおりツモって捨てるだけである。\n<ul>\n<li>その後の展開で相手チームが上がった場合、また、「チェイン」か「ストップ」を宣言する。\n<li>その後の展開でA氏のパートナーが上がった場合、「チェイン」が成立する。{{note:reject}}<br>例えば以下の手で上がったとする。\n<div class=\"rule-tiles\">\n{{tile:9}}{{tile:10}}{{tile:11}}\n{{tile:24}}{{tile:25}}{{tile:26}}\n{{tile:0}}{{tile:0}}{{tile:0}}\n{{tile:1}}{{tile:2}}{{tile:31}}\n{{tile:31}}&nbsp&nbsp{{tile:31}}(リーチロン)\n</div><p>リーチチャンタ白ドラ１で５翻であるが、<br>まず、A氏の手牌が３色(マンズ、ピンズ、ソウズ)あり、パートナーの手牌が４色あるので、<br>７色レインボーとして二人それぞれ１翻ずつ増える。<br>結果、A氏はメンタンピンドラ１レインボーで５翻なので、これがパートナーの翻数に足される。<br>よって、パートナーはリーチチャンタ白ドラ１レインボーチェイン５で１１翻になる。\n</ul>\n</ul>\n<li>ストップを宣言したとする。\n<ul>\n<li>相手チームがそれを許可した場合、ここでこの局は終了でレインボー判定のち、点数のやり取りをして終了。\n<li>相手チームが却下した場合、相手チームの二人はそれぞれ2000(3000)点をA氏に支払い、ゲームは続行する。\n<ul>\n<li>その後に相手チームの一人があがったら、また｢チェイン」「ストップ」宣言をする。\n<li>その後にA氏のパートナーが上がったら、レインボー判定をした後、二人のそれぞれの上がり点数を処理して終了。<br>この場合は「チェイン」のときのようにA氏の翻数がパートナーに足されることはない。\n</ul>\n</ul><p>(2003.8.18改正案)初めに上がったチームのストップを却下する場合、<br>点数の移動を2000でなく3000点にし(ちなみに4000点では大きすぎる感あり)、<br>１翻アップでは無いようにする方が早上がりに意味を持たせられるので良い?{{note:rev2003}}</p><p>(2024.12.29改善案)「チェイン」や「ストップ」の宣言は行わず、<br>必ずどちらかのチームが2人上がるまで局を続ける。<br>チェインボーナスは1-2人目に上がったペアがいた場合と、1-3人目に上がったペアがいた場合にのみ付く。<br>ただし、1-3人目に上がったペアに関しては通常の半分のボーナス（切り上げ）しかつかない。{{note:rev2024}}\n</p><br><br>",
   "notes": {
    "reject": "アプリでは、チェイン成立時（相方の上がり）には相手チームの却下機会はありません。",
-   "rev2003": "アプリでは、設定の「チェイン: 方式」で「改正案」を選ぶとこの改正案が適用されます（ストップ却下は3000点ずつ・+1翻アップなし。チェイン却下は2000点のまま）。初期設定は現行方式です。",
+   "rev2003": "アプリでは、設定の「チェイン: 方式」で「改正案」を選ぶとこの改正案が適用されます（初めにあがったチームのストップ却下は3000点・+1翻アップなし（2チーム目のストップ却下は2000点）。チェイン却下は2000点のまま）。初期設定は現行方式です。",
    "rev2024": "アプリでは、設定の「チェイン: 方式」で「改善案」を選ぶとこの方式になります（宣言も却下もなく、どちらかのチームが2人上がるまで続きます。1-3人目のペアのボーナスは半分・切り上げ）。初期設定は現行方式です。"
   }
  },
