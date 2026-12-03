@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>変則麻雀 [build 2026-12-03-149]</title>
+<title>変則麻雀 [build 2026-12-03-150]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; background: #0d2f1d; color: #f2f2e8; }
@@ -260,7 +260,7 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
 <body>
 <div id="net-banner" class="hidden">中継との接続が切れました。再接続しています…</div>
 <header>
-  <h1>変則麻雀<span class="build">build 2026-12-03-149</span></h1>
+  <h1>変則麻雀<span class="build">build 2026-12-03-150</span></h1>
   <div class="head-btns">
     <button id="btn-credit">クレジット</button>
     <button id="btn-rules">ルール詳細</button>
@@ -4159,7 +4159,11 @@ async function doubtCallPhaseInner(pi, tile) {
   for (var oi = 1; oi < NP(); oi++) {
     var cqi = (pi + oi) % NP(), cq = G.players[cqi];
     if (cq.riichi) continue;
-    if (cq.isHuman && !(cqi === 0 && (noCallOn() || noDoubtClaimOn()))) { // 主張の自動パスは「鳴きなし」「ダウト主張なし」のどちらかONで効く (bd報告 2026-11-19)。ただし両フラグともローカル席(0)の好みだけに効く (ネット対戦)
+    if (cq.isHuman && cqi === 0 && (noCallOn() || noDoubtClaimOn())) {
+      // 主張の自動パスは「鳴きなし」「ダウト主張なし」のどちらかONで効く (bd報告 2026-11-19)。
+      // 両フラグともローカル席(0)の好みだけに効く (ネット対戦)。
+      // ここで素通りさせないと下の CPU 判断に落ちて、フラグONでも本人の席が勝手に鳴いてしまう (bd報告 2026-12-03)
+    } else if (cq.isHuman) {
       var btns = [];
       if (cq.hand.length >= 3) btns.push({ label: 'カン！（主張）' + MJ.TILE_NAMES[tile.t], value: 'kan' });
       if (cq.hand.length >= 2) btns.push({ label: 'ポン！（主張）' + MJ.TILE_NAMES[tile.t], value: 'pon' });
