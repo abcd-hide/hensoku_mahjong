@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>変則麻雀 [build 2026-12-05-152]</title>
+<title>変則麻雀 [build 2026-12-05-153]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; background: #0d2f1d; color: #f2f2e8; }
@@ -260,7 +260,7 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
 <body>
 <div id="net-banner" class="hidden">中継との接続が切れました。再接続しています…</div>
 <header>
-  <h1>変則麻雀<span class="build">build 2026-12-05-152</span></h1>
+  <h1>変則麻雀<span class="build">build 2026-12-05-153</span></h1>
   <div class="head-btns">
     <button id="btn-credit">クレジット</button>
     <button id="btn-rules">ルール詳細</button>
@@ -2745,6 +2745,8 @@ return modalChoice(html, buttons, { focusFirst: true }); // 「取得しない�
 }
 function onHumanTileClick(tileId) {
 if (!G) return;
+// 牌を触ったらダウトボタンのキーボード選択は外す (bd報告 2026-12-05)
+if (doubtFocusKey) { doubtFocusKey = null; var aeT = document.activeElement; if (aeT && aeT.classList && aeT.classList.contains('doubt-btn')) aeT.blur(); }
 if (G.exchangePut) {
   // 出せる牌が制限されている待ち (UNOの先手選び・まとめ捨て・カウンター等) では、
   // 制限外の牌のクリックを受け付けない。従来は見た目 (disabled) だけで実際は
@@ -8463,6 +8465,9 @@ document.addEventListener('keydown', function (e) {
     // Enter/数字キーと同じく current!==0 でもカーソル移動を許可する (bd報告 2026-11-27)
     if (!G || !(G.discardWait || G.tileKeyWait) || (G.current !== 0 && !G.exchangePut)) return;
     e.preventDefault();
+    // ↑/↓でダウトボタンを選択中でも、←/→で捨て牌を選び始めたらダウトの選択を外す。
+    // 外さないと続く Enter が捨て牌でなくダウト実行になってしまう (bd報告 2026-12-05)
+    if (doubtFocusKey) { doubtFocusKey = null; var aeA = document.activeElement; if (aeA && aeA.classList && aeA.classList.contains('doubt-btn')) aeA.blur(); }
     var p0 = G.players[0];
     var nx = keySelIndex(p0) + (e.key === 'ArrowRight' ? 1 : -1);
     G.keySel = ((nx % p0.hand.length) + p0.hand.length) % p0.hand.length; // 端で反対側に回る (bd指示 2026-11-16)
