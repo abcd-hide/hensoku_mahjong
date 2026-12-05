@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>変則麻雀 [build 2026-12-05-153]</title>
+<title>変則麻雀 [build 2026-12-05-154]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; background: #0d2f1d; color: #f2f2e8; }
@@ -260,7 +260,7 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
 <body>
 <div id="net-banner" class="hidden">中継との接続が切れました。再接続しています…</div>
 <header>
-  <h1>変則麻雀<span class="build">build 2026-12-05-153</span></h1>
+  <h1>変則麻雀<span class="build">build 2026-12-05-154</span></h1>
   <div class="head-btns">
     <button id="btn-credit">クレジット</button>
     <button id="btn-rules">ルール詳細</button>
@@ -2007,7 +2007,9 @@ function renderAll() {
     var wrapCls = 'tile-wrap';
     if (G.pendingDiscard && G.pendingDiscard.restrict && G.pendingDiscard.restrict.indexOf(t.id) < 0) wrapCls += ' disabled';
     if (G.drawnTileId === t.id) wrapCls += ' last-drawn drawn-sep';
-    if ((G.discardWait || G.tileKeyWait) && idx === keySelIndex(hp)) wrapCls += ' key-selected';
+    // ダウトボタンをキーボード選択中は手牌カーソルを出さない (どちらにカーソルが
+    // あるか分かるように) (bd報告 2026-12-05)
+    if ((G.discardWait || G.tileKeyWait) && !doubtFocusKey && idx === keySelIndex(hp)) wrapCls += ' key-selected';
     if (G.narabeSelected && G.narabeSelected.indexOf(t.id) >= 0) wrapCls += ' selected';
     if (G.narabeHintIds && G.narabeHintIds.indexOf(t.id) >= 0) wrapCls += ' placeable';
     if (S.variant === 'narabe' && hp.openTileIds && hp.openTileIds.indexOf(t.id) >= 0) wrapCls += ' opened';
@@ -2023,6 +2025,7 @@ function renderAll() {
     el.addEventListener('mouseenter', function () {
       if (!G || G.keySel === ci2) return;
       G.keySel = ci2; G.keySelLen = hp.hand.length;
+      if (doubtFocusKey) return; // ダウト選択中は手牌カーソルを出さない (bd報告 2026-12-05)
       Array.prototype.forEach.call($('human-hand').children, function (c, j) { c.classList.toggle('key-selected', j === ci2); });
     });
   });
@@ -8393,6 +8396,22 @@ $('btn-nodoubt').addEventListener('click', function () { S.noDoubtClaim = !S.noD
 syncNoDoubtBtn();
 $('btn-log-toggle').addEventListener('click', function () { var sc = $('side-col'); sc.classList.toggle('log-open'); var open = sc.classList.contains('log-open'); this.textContent = open ? '📋 ログを隠す' : '📋 ログを表示'; if (open) $('log').scrollIntoView({ block: 'nearest' }); });
 if (window.visualViewport) window.visualViewport.addEventListener('resize', function () { var m = $('modal'); if (m && !m.classList.contains('hidden')) { fitModalViewport(); if (m.classList.contains('board-view')) fitBoardToView(true); } });
+/* ↑/↓でのダウトボタン移動 (bd指示 2026-11-19、端での戻しは bd報告 2026-12-05)。
+   戻り値: 'moved' = ダウトボタンへ移動した / 'release' = 端のボタンで同じ方向が
+   押された (呼び出し側の文脈へカーソルを戻す) / null = ダウトボタンが無い */
+function doubtArrowStep(dir) {
+  var dbs = Array.prototype.slice.call(document.querySelectorAll('.doubt-btn'));
+  if (!dbs.length) return null;
+  var di = dbs.indexOf(document.activeElement);
+  if (di >= 0 && ((dir > 0 && di === dbs.length - 1) || (dir < 0 && di === 0))) return 'release';
+  var dn = di < 0 ? 0 : di + dir;
+  dbs[dn].focus();
+  doubtFocusKey = dbs[dn].getAttribute('data-owner') + ':' + dbs[dn].getAttribute('data-meld');
+  // 手牌カーソルを消す (再描画時も doubtFocusKey で抑止される) (bd報告 2026-12-05)
+  var hh = $('human-hand');
+  if (hh) Array.prototype.forEach.call(hh.children, function (c) { c.classList.remove('key-selected'); });
+  return 'moved';
+}
 /* キーボード操作: 1-9,0,Q,W,E,R = 左から数えた牌を切る / Enter = 結果表示の「次へ」 */
 document.addEventListener('keydown', function (e) {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -8414,7 +8433,24 @@ document.addEventListener('keydown', function (e) {
     var numIdx = '123456789'.indexOf(e.key);
     if (numIdx >= 0 && numIdx < cbtns.length) { e.preventDefault(); cbtns[numIdx].click(); return; }
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      // ↑/↓は、モーダル表示中でなければダウトボタンへの移動を優先する。
+      // 鳴き等の選択肢が出ているときもダウトにカーソルを移せるように (bd報告 2026-12-05)
+      var modalElC = $('modal');
+      var modalVisC = modalElC && !modalElC.classList.contains('hidden');
+      if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && !modalVisC) {
+        var stpC = doubtArrowStep(e.key === 'ArrowDown' ? 1 : -1);
+        if (stpC === 'moved') { e.preventDefault(); return; }
+        if (stpC === 'release') {
+          e.preventDefault();
+          doubtFocusKey = null;
+          if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+          var pbF = passButtonOf(cbtns) || cbtns[0];
+          if (pbF) pbF.focus();
+          return;
+        }
+      }
       e.preventDefault();
+      if (doubtFocusKey) doubtFocusKey = null; // 矢印で選択肢側へ戻ったらダウト選択は外す
       var dirC = (e.key === 'ArrowDown' || e.key === 'ArrowRight') ? 1 : -1;
       var curC = cbtns.indexOf(document.activeElement);
       var nxtC = curC < 0 ? (dirC > 0 ? 0 : cbtns.length - 1) : (curC + dirC + cbtns.length) % cbtns.length;
@@ -8439,15 +8475,16 @@ document.addEventListener('keydown', function (e) {
     // Enter は必要枚数が揃ったときだけ決定。揃うまでは下の処理でカーソル牌の選択になる
     if (e.key === 'Enter' && G.pickMax && (G.narabeSelected || []).length >= G.pickMax) { e.preventDefault(); resolvePending('ok'); return; }
   }
-  // ↑/↓: 場にあるダウトボタンを順に選択する (bd指示 2026-11-19)
+  // ↑/↓: 場にあるダウトボタンを順に選択する (bd指示 2026-11-19)。
+  // 端のボタンでさらに同じ方向を押したら、捨て牌側にカーソルを戻す (bd報告 2026-12-05)
   if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-    var dbs = Array.prototype.slice.call(document.querySelectorAll('.doubt-btn'));
-    if (dbs.length) {
+    var stpS = doubtArrowStep(e.key === 'ArrowDown' ? 1 : -1);
+    if (stpS === 'moved') { e.preventDefault(); return; }
+    if (stpS === 'release') {
       e.preventDefault();
-      var di2 = dbs.indexOf(document.activeElement);
-      var dn2 = di2 < 0 ? 0 : (di2 + (e.key === 'ArrowDown' ? 1 : -1) + dbs.length) % dbs.length;
-      dbs[dn2].focus();
-      doubtFocusKey = dbs[dn2].getAttribute('data-owner') + ':' + dbs[dn2].getAttribute('data-meld');
+      doubtFocusKey = null;
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      renderAll();
       return;
     }
   }
