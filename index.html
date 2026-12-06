@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>変則麻雀 [build 2026-12-06-157]</title>
+<title>変則麻雀 [build 2026-12-06-158]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; background: #0d2f1d; color: #f2f2e8; }
@@ -260,7 +260,7 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
 <body>
 <div id="net-banner" class="hidden">中継との接続が切れました。再接続しています…</div>
 <header>
-  <h1>変則麻雀<span class="build">build 2026-12-06-157</span></h1>
+  <h1>変則麻雀<span class="build">build 2026-12-06-158</span></h1>
   <div class="head-btns">
     <button id="btn-credit">クレジット</button>
     <button id="btn-rules">ルール詳細</button>
@@ -7129,8 +7129,11 @@ function sashiWaitsFromCounts(counts, meldsCount) {
   for (var t = 0; t < 34; t++) {
     if (counts[t] >= 4) continue;
     var c = counts.slice(); c[t]++;
-    var used = findWinCounts(c, meldsCount);
-    if (used && used[t] > counts[t]) waits.push(t);
+    // 鳴き面子は使う個数を選べるので、0〜meldsCount 個のどれかで形になれば待ち
+    for (var k = 0; k <= meldsCount; k++) {
+      var used = findWinCounts(c, k);
+      if (used && used[t] > counts[t]) { waits.push(t); break; }
+    }
   }
   return waits;
 }
@@ -7152,35 +7155,60 @@ function markShapeFuritenSashi(q, tileType) {
     q.tempFuriten = true; if (q.isHuman) log(q.name + ' はフリテンになった（' + MJ.TILE_NAMES[tileType] + ' は形の待ち）');
   }
 }
+/* 二人麻雀: 鳴き面子はどちらか1組だけに効く (bd指示 2026-12-06)。
+   opts.melds = この組に使う鳴き面子 (省略時は全部)。門前判定もこの組の
+   面子だけで決まる (開いた面子を1組目で消費すれば2組目は門前)。 */
 function evalSashiWin(p, usedCounts, winTileType, opts) {
   opts = opts || {};
   var pi = G.players.indexOf(p);
+  var melds = opts.melds || p.melds;
+  var reds = opts.winningRed ? 1 : 0;
+  var redInHand = {};
+  p.hand.forEach(function (t) { if (t.red) redInHand[t.t] = (redInHand[t.t] || 0) + 1; });
+  for (var rt = 0; rt < 34; rt++) reds += Math.min(redInHand[rt] || 0, usedCounts[rt]);
+  melds.forEach(function (m) { m.tiles.forEach(function (t) { if (t.red) reds++; }); });
   var ctx = {
     tsumo: !!opts.tsumo, riichi: p.riichi, doubleRiichi: p.doubleRiichi, ippatsu: p.ippatsu,
-    openRiichi: p.openRiichi, menzen: p.menzen, seatWind: seatWindOf(pi), roundWind: roundWindOf(),
+    openRiichi: p.openRiichi, menzen: melds.every(function (m) { return !m.open; }),
+    seatWind: seatWindOf(pi), roundWind: roundWindOf(),
     isDealer: pi === G.dealer, haitei: !!opts.haitei, houtei: !!opts.houtei, rinshan: !!opts.rinshan,
     chankan: !!opts.chankan, firstTurn: false,
     winningTile: winTileType, doraTypes: doraTypesNow(null),
     uraDoraTypes: uraTypesNow(null),
-    redCount: redCountOf(p) + (opts.winningRed ? 1 : 0),
+    redCount: reds,
     settings: engineSettings(),
     noDora: false, jihaiDouble: false, winTileIs13Wait: false
   };
-  return MJ.evalHand({ counts: usedCounts, melds: playerMeldsForEval(p), ctx: ctx,
+  return MJ.evalHand({ counts: usedCounts,
+    melds: melds.map(function (m) { return { kind: m.kind, tile: m.tile, open: m.open }; }), ctx: ctx,
     wildCount: 0, wildFace: -1, wildFaceRed: true, wildMode: 'max', wildPenalty: false });
 }
-/* 二人麻雀: 上がり候補の一覧 (役のある形だけ)。点数の高い順、同点は
-   残り手牌のシャンテンが小さい順。ロン時はロン牌を含む形だけに絞る。 */
+/* 二人麻雀: 上がり候補の一覧 (役のある形だけ)。鳴き面子の配分
+   (この組に使う面子の部分集合) も候補に含める (bd指示 2026-12-06:
+   鳴きは1組だけに効き、1組目の宣言時に配分を選べる)。
+   点数の高い順、同点は残り手牌のシャンテンが小さい順。
+   ロン時はロン牌を含む形だけに絞る。 */
 function sashiWinOptions(p, counts, winTileType, opts) {
   opts = opts || {};
   var options = [];
-  findAllWinCounts(counts, p.melds.length).forEach(function (used) {
-    if (opts.ronBase && used[winTileType] <= opts.ronBase[winTileType]) return;
-    var ev = evalSashiWin(p, used, winTileType, opts);
-    if (!ev) return;
-    var rem = counts.map(function (c, i) { return c - used[i]; });
-    options.push({ used: used, ev: ev, rem: rem, remShanten: sashiShantenFrom(rem, p.melds.length) });
-  });
+  var seenOpt = {};
+  var n = p.melds.length;
+  for (var mask = 0; mask < (1 << n); mask++) {
+    var meldsUsed = [], meldsLeft = [];
+    for (var i = 0; i < n; i++) (mask & (1 << i) ? meldsUsed : meldsLeft).push(p.melds[i]);
+    var meldSig = meldsUsed.map(function (m) { return m.kind + m.tile + (m.open ? 'o' : 'c'); }).sort().join(',');
+    findAllWinCounts(counts, meldsUsed.length).forEach(function (used) {
+      if (opts.ronBase && used[winTileType] <= opts.ronBase[winTileType]) return;
+      var key = meldSig + '|' + used.join(',');
+      if (seenOpt[key]) return;
+      seenOpt[key] = 1;
+      var ev = evalSashiWin(p, used, winTileType, Object.assign({}, opts, { melds: meldsUsed }));
+      if (!ev) return;
+      var rem = counts.map(function (c, i2) { return c - used[i2]; });
+      options.push({ used: used, ev: ev, rem: rem, melds: meldsUsed, meldsLeft: meldsLeft,
+        remShanten: sashiShantenBest(rem, meldsLeft.length) });
+    });
+  }
   options.sort(function (a, b) { return (b.ev.score.total - a.ev.score.total) || (a.remShanten - b.remShanten); });
   return options;
 }
@@ -7193,12 +7221,18 @@ async function sashiChooseWinOption(pi, options, declineLabel) {
     for (var t = 0; t < 34; t++) for (var i = 0; i < cnt[t]; i++) s += tileHTML(t, { small: true });
     return s || '（なし）';
   }
+  function meldsRow(melds) {
+    return melds.map(function (m) { return ' <span class="meld">' + meldTilesHTML(m, true, false, pi) + '</span>'; }).join('');
+  }
   var html = '<h3>' + (G.players[pi].winGroups.length + 1) + '組目の上がり方を選んでください</h3>' +
     shown.map(function (o, i) {
       var yakuTxt = o.ev.yaku.map(function (y) { return y.name + (y.yakuman ? '' : ' ' + y.han + '翻'); }).join('・');
       var remTxt = o.remShanten <= 0 ? '残りはテンパイ' : '残りはあと' + o.remShanten + 'シャンテン';
+      var meldTxt = '';
+      if (o.melds.length) meldTxt += '<div>この組に使う鳴き:' + meldsRow(o.melds) + '</div>';
+      if (o.meldsLeft.length) meldTxt += '<div>次の組に残る鳴き:' + meldsRow(o.meldsLeft) + '</div>';
       return '<div class="win-block"><h4>候補' + (i + 1) + ': ' + hanText(o.ev) + ' ' + o.ev.fu + '符（' + yakuTxt + '）</h4>' +
-        '<div>' + tilesRow(o.used) + '</div>' +
+        '<div>' + tilesRow(o.used) + '</div>' + meldTxt +
         '<p>残る手牌（' + remTxt + '）</p><div>' + tilesRow(o.rem) + '</div></div>';
     }).join('') +
     (options.length > shown.length ? '<p>ほか' + (options.length - shown.length) + '通りあります（点数の高い順に表示）</p>' : '');
@@ -7258,6 +7292,12 @@ function sashiShantenFrom(counts, meldsCount) {
   }
   return 2 * M - rec(0, 0, 0, 0, 0, 0);
 }
+/* 鳴き面子は使う個数を選べるので、0〜meldsCount 個使った場合の最小値 */
+function sashiShantenBest(counts, meldsCount) {
+  var best = 999;
+  for (var k = 0; k <= meldsCount; k++) best = Math.min(best, sashiShantenFrom(counts, k));
+  return best;
+}
 async function sashiDeclareWin(pi, usedCounts, opts) {
   var p = G.players[pi];
   var winTileType = opts.tsumo ? (G.lastDrawn ? G.lastDrawn.t : null) : opts.ronTile.t;
@@ -7268,7 +7308,11 @@ async function sashiDeclareWin(pi, usedCounts, opts) {
   if (opts.ronTile) { need[opts.ronTile.t]--; usedTiles.push(opts.ronTile); }
   p.hand.forEach(function (t) { if (need[t.t] > 0) { need[t.t]--; usedTiles.push(t); handTiles.push(t); } });
   handTiles.forEach(function (t) { p.hand.splice(p.hand.indexOf(t), 1); });
-  p.winGroups.push({ tiles: usedTiles, ev: ev, tsumo: !!opts.tsumo, fromPi: opts.fromPi });
+  // この組に使った鳴き面子は消費される (残りは次の組用。bd指示 2026-12-06)
+  var meldsUsed = opts.melds || p.melds.slice();
+  meldsUsed.forEach(function (m) { var mi = p.melds.indexOf(m); if (mi >= 0) p.melds.splice(mi, 1); });
+  p.menzen = p.melds.every(function (m) { return !m.open; });
+  p.winGroups.push({ tiles: usedTiles, melds: meldsUsed, ev: ev, tsumo: !!opts.tsumo, fromPi: opts.fromPi });
   if (p.riichi) { p.riichi = false; p.ippatsu = false; log(p.name + ' のリーチはこの組で確定した（次の組は自由に切れる）'); }
   speakCall(opts.tsumo ? 'ツモ' : 'ロン');
   log(p.name + ' ' + p.winGroups.length + '組目の上がり！ ' + hanText(ev) + ev.fu + '符');
@@ -7294,7 +7338,7 @@ async function settleSashi(pi) {
     loser.score -= pay; w.score += pay; totalGet += pay;
     html += '<div class="win-block"><h4>' + (gi + 1) + '組目（' + (g.tsumo ? 'ツモ' : 'ロン') + '）</h4>' +
       '<div>' + g.tiles.map(function (t) { return tileHTML(t, { small: true }); }).join('') +
-      w.melds.map(function (m) { return ' <span class="meld">' + meldTilesHTML(m, true, false, G.players.indexOf(w)) + '</span>'; }).join('') + '</div>' +
+      (g.melds || []).map(function (m) { return ' <span class="meld">' + meldTilesHTML(m, true, false, G.players.indexOf(w)) + '</span>'; }).join('') + '</div>' +
       '<table class="yaku-table">' + g.ev.yaku.map(function (y) { return '<tr><td>' + y.name + '</td><td class="yhan">' + (y.yakuman ? '役満' : y.han + '翻') + '</td></tr>'; }).join('') + '</table>' +
       '<p><b>' + (g.ev.yakumanCount ? MJ.HAN_LABEL(g.ev.han, g.ev.yakumanCount, engineSettings()) + ' ' + g.ev.score.total + '点' : hanText(g.ev) + ' ' + g.ev.fu + '符 ' + g.ev.score.total + '点') + '</b> → ' + loser.name + ' から ' + pay + '点</p></div>';
   });
@@ -7306,9 +7350,7 @@ async function settleSashi(pi) {
 async function sashiPostDraw(pi) {
   var p = G.players[pi];
   var counts = playerCounts(p, null).counts;
-  var used = findWinCounts(counts, p.melds.length);
   var kans = kanOptions(pi);
-  var ev0 = used ? evalSashiWin(p, used, G.lastDrawn ? G.lastDrawn.t : null, { tsumo: true, rinshan: G.rinshanFlag }) : null;
   if (p.isHuman) {
     // 人間は上がり候補を全列挙する (1組目は上がり方を選べる。bd指示 2026-12-06)。
     // 候補があるのに最初に見つけた形が役なしでツモボタンが出ない、という取りこぼしも防ぐ。
@@ -7327,7 +7369,7 @@ async function sashiPostDraw(pi) {
         chosen = await sashiChooseWinOption(pi, options, 'やめる（捨てる）');
         if (!chosen) return null;
       }
-      return sashiDeclareWin(pi, chosen.used, { tsumo: true });
+      return sashiDeclareWin(pi, chosen.used, { tsumo: true, melds: chosen.melds });
     }
     if (typeof ans === 'string' && ans.indexOf('kan') === 0) {
       var rb = await executeKan(pi, kans[Number(ans.slice(3))]);
@@ -7337,7 +7379,9 @@ async function sashiPostDraw(pi) {
     }
     return null;
   }
-  if (ev0) return sashiDeclareWin(pi, used, { tsumo: true });
+  // CPUは最高点の候補 (鳴き面子の配分含む) で上がる
+  var cpuOptions = sashiWinOptions(p, counts, G.lastDrawn ? G.lastDrawn.t : null, { tsumo: true, rinshan: G.rinshanFlag });
+  if (cpuOptions.length) return sashiDeclareWin(pi, cpuOptions[0].used, { tsumo: true, melds: cpuOptions[0].melds });
   if (kans.length && Math.random() < 0.5) {
     var rb2 = await executeKan(pi, kans[0]);
     if (rb2) return 'settled';
@@ -7359,7 +7403,7 @@ async function sashiGetDiscard(pi) {
       if (seenTypes[t.t]) return;
       seenTypes[t.t] = 1;
       var c = baseCounts.slice(); c[t.t]--;
-      var sh = sashiShantenFrom(c, p.melds.length);
+      var sh = sashiShantenBest(c, p.melds.length);
       if (sh < bestSh || (sh === bestSh && bestTile && tileValueForKeep(p, t.t, vis) < tileValueForKeep(p, bestTile.t, vis))) { bestSh = sh; bestTile = t; }
     });
     if (p.riichi) {
@@ -7439,27 +7483,24 @@ async function sashiDiscardWindow(pi, dInfo) {
   if (!dInfo.drec.protected) {
     var counts = playerCounts(q, tile.t).counts;
     var baseCounts = playerCounts(q, null).counts;
-    var used = findWinCounts(counts, q.melds.length);
-    // 人間は上がり候補を全列挙する (1組目は上がり方を選べる。bd指示 2026-12-06)
-    var options = q.isHuman ? sashiWinOptions(q, counts, tile.t, { tsumo: false, winningRed: tile.red, ronBase: baseCounts }) : [];
-    var ev = null;
-    if (q.isHuman) ev = options.length ? options[0].ev : null;
-    else if (used && used[tile.t] > baseCounts[tile.t]) ev = evalSashiWin(q, used, tile.t, { tsumo: false, winningRed: tile.red });
+    // 上がり候補を全列挙する (1組目は上がり方と鳴き面子の配分を選べる。bd指示 2026-12-06)
+    var options = sashiWinOptions(q, counts, tile.t, { tsumo: false, winningRed: tile.red, ronBase: baseCounts });
+    var ev = options.length ? options[0].ev : null;
     if (ev && !isFuritenSashi(q)) {
-      var take = false, chosenUsed = used;
+      var take = false, chosenOpt = options[0];
       if (q.isHuman) {
         renderAll();
         NET.promptSeat = qi;
         take = await waitHuman([{ label: 'ロン！（' + (q.winGroups.length + 1) + '組目）' + hanText(ev) + ' ' + ev.fu + '符', value: true }, { label: '見逃す', value: false, cls: 'sub' }]);
         if (take && q.winGroups.length === 0 && options.length > 1) {
           var chosen = await sashiChooseWinOption(qi, options, '見逃す');
-          if (chosen) chosenUsed = chosen.used; else take = false;
-        } else if (take) chosenUsed = options[0].used;
+          if (chosen) chosenOpt = chosen; else take = false;
+        }
       } else take = true;
       if (take) {
         var drec = G.players[pi].discards[G.players[pi].discards.length - 1];
         if (drec && drec.tile.id === tile.id) { G.players[pi].discards.pop(); drec.called = true; }
-        return sashiDeclareWin(qi, chosenUsed, { tsumo: false, fromPi: pi, ronTile: tile });
+        return sashiDeclareWin(qi, chosenOpt.used, { tsumo: false, fromPi: pi, ronTile: tile, melds: chosenOpt.melds });
       }
       if (q.riichi) q.riichiFuriten = true; else q.tempFuriten = true;
     }
