@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>変則麻雀 [build 2026-12-05-154]</title>
+<title>変則麻雀 [build 2026-12-06-155]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; background: #0d2f1d; color: #f2f2e8; }
@@ -260,7 +260,7 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
 <body>
 <div id="net-banner" class="hidden">中継との接続が切れました。再接続しています…</div>
 <header>
-  <h1>変則麻雀<span class="build">build 2026-12-05-154</span></h1>
+  <h1>変則麻雀<span class="build">build 2026-12-06-155</span></h1>
   <div class="head-btns">
     <button id="btn-credit">クレジット</button>
     <button id="btn-rules">ルール詳細</button>
@@ -1328,7 +1328,7 @@ var ABILITIES = [
   { id: 'ataranai', name: '当たらない', cat: '防御', desc: '2回だけ、宣言して捨てた牌がロンされなくなる（フリテンにもならない）' },
   { id: 'hangaku', name: '半額', cat: '防御', desc: '他人の上がりで支払う点数が半額。ただし自分はドラを使えない' },
   { id: 'tsumorarenai', name: 'ツモられない', cat: '防御', desc: '他人のツモ上がりで点数を払わなくてよい' },
-  { id: 'oomai', name: 'オーマイ', cat: '攻撃', desc: '自分の風牌がオールマイティになる。ただし他人の上がりで支払う点数は2倍' },
+  { id: 'oomai', name: 'オーマイ', cat: '攻撃', desc: '自分の風牌がオールマイティになる。ただし他人の上がりで支払う点数は2倍。オーマイ単騎では上がれない' },
   { id: 'dorabaku', name: 'ドラばく', cat: '攻撃', desc: '上がった時、ドラ表示牌の「次の次」の牌もドラになる（裏ドラも）' },
   { id: 'jihai-double', name: '字牌ダブル', cat: '攻撃', desc: '上がった時、役牌の翻数が2倍になる' },
   { id: 'dokochi', name: 'どこチー', cat: '特殊', desc: 'どこからでもチーできる（チー同士は上家優先）' },
@@ -1668,8 +1668,8 @@ function redCountOf(p) {
 }
 function evalWin(p, winningTileType, opts) {
   opts = opts || {};
-  // オールマイティ単騎は反則: 評価の入口で弾き、どの経路でも上がれないようにする (bd指示 2026-11-15)
-  if ((S.variant === 'allmighty' || isDoubtVariant()) && almightyFoulNow(p)) return null;
+  // オールマイティ単騎 (オーマイ単騎含む) は反則: 評価の入口で弾き、どの経路でも上がれないようにする (bd指示 2026-11-15、オーマイは 2026-12-06)
+  if (almightyFoulNow(p)) return null;
   var pi = G.players.indexOf(p);
   var isTsumo = !!opts.tsumo;
   var pc = playerCounts(p, isTsumo ? null : winningTileType);
@@ -1828,7 +1828,10 @@ function markShapeFuriten(q, tileType) {
   }
 }
 function almightyFoulNow(p) {
-  if (S.variant !== 'allmighty' && !isDoubtVariant()) return false;
+  // ロールプレイのオーマイも同じ扱い: 自分の風牌 (ワイルド) を単騎に残した形では
+  // 上がれない (bd指示 2026-12-06)。playerCounts が風牌をワイルドに分離済み。
+  var oomai = S.variant === 'roleplay' && hasAbility(p, 'oomai');
+  if (S.variant !== 'allmighty' && !isDoubtVariant() && !oomai) return false;
   var pc = playerCounts(p, null);
   return MJ.isAlmightyTanki(pc.counts, p.melds.length, pc.wildCount);
 }
@@ -2366,10 +2369,12 @@ function riichiKanOk(pi, k) {
 function computePostDraw(pi) {
   var p = G.players[pi];
   var foul = false;
-  if ((S.variant === 'allmighty' || isDoubtVariant()) && G.lastDrawn) {
+  var oomaiP = S.variant === 'roleplay' && hasAbility(p, 'oomai');
+  if ((S.variant === 'allmighty' || isDoubtVariant() || oomaiP) && G.lastDrawn) {
     var rest = p.hand.filter(function (t) { return t.id !== G.lastDrawn.id; });
     var restCounts = new Array(34).fill(0), restWild = 0;
-    rest.forEach(function (t) { if (t.wild) restWild++; else restCounts[t.t]++; });
+    var seatWP = seatWindOf(pi);
+    rest.forEach(function (t) { if (t.wild || (oomaiP && t.t === seatWP)) restWild++; else restCounts[t.t]++; });
     foul = MJ.isAlmightyTanki(restCounts, p.melds.length, restWild);
   }
   var ev = null;
