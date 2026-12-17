@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>変則麻雀 [build 2026-12-16-160]</title>
+<title>変則麻雀 [build 2026-12-17-161]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; background: #0d2f1d; color: #f2f2e8; }
@@ -260,7 +260,7 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
 <body>
 <div id="net-banner" class="hidden">中継との接続が切れました。再接続しています…</div>
 <header>
-  <h1>変則麻雀<span class="build">build 2026-12-16-160</span></h1>
+  <h1>変則麻雀<span class="build">build 2026-12-17-161</span></h1>
   <div class="head-btns">
     <button id="btn-credit">クレジット</button>
     <button id="btn-rules">ルール詳細</button>
@@ -453,7 +453,15 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
         <option value="1">普通</option>
         <option value="2">長い</option>
       </select></label>
-    <p class="note">持ち時間とCPUの待ち時間は、卓を作った人の設定が対戦開始時に全員へ共有されます。ダウト系の「鳴き」判断だけ、はやいでも最低10秒あります（牌を選ぶところまで含めて1回の判断です。途中でやめても時間は戻りません）。時間切れのときは、打牌はツモ切り、鳴きやダウトの宣言は見送り、ダウトされた牌は公開されます。</p>
+    <label>切断時の猶予
+      <select id="net-grace">
+        <option value="0">なし（すぐCPU代打ち）</option>
+        <option value="60">1分待つ</option>
+        <option value="180">3分待つ</option>
+        <option value="300">5分待つ</option>
+        <option value="600">10分待つ</option>
+      </select></label>
+    <p class="note">持ち時間・CPUの待ち時間・切断時の猶予は、卓を作った人の設定が対戦開始時に全員へ共有されます。対局中にゲストの接続が切れたときは、猶予の間は対局を止めて再接続を待ち、戻ればそのまま再開します（猶予を過ぎるとCPU代打ちになります）。ゲストがページを再読み込みしても、同じ卓・同じ席に自動で戻ります。ダウト系の「鳴き」判断だけ、はやいでも最低10秒あります（牌を選ぶところまで含めて1回の判断です。途中でやめても時間は戻りません）。時間切れのときは、打牌はツモ切り、鳴きやダウトの宣言は見送り、ダウトされた牌は公開されます。</p>
     <p><button id="net-create">卓を作る（現在の設定で）</button></p>
     <h3>ロビーチャット</h3>
     <div id="net-lobby-chat" class="net-chat"></div>
@@ -1365,6 +1373,7 @@ var DEFAULT_SETTINGS = {
   cpuWait: 1, // CPU戦の待ち時間倍率 (0=なし, 0.5=短い, 1=普通, 2=長い。build133)
   netTimeLimit: 0, // ネット対戦の持ち時間 (1手ごとの秒数。0=なし/20/10/5。卓設定、build134)
   netCpuWait: 1, // ネット対戦で CPU が入る席の待ち時間倍率 (卓設定。0/0.5/1/2。build134)
+  netGraceSec: 180, // ネット対戦でゲスト切断時に再接続を待つ猶予秒数 (卓設定。0=すぐCPU代打ち。bd指示 2026-12-17)
   doubtWildKind: 'five', roleplayAbilities: 1, // 万能牌の種類 (共用): 'five' = 5, 'flower' = 春夏秋冬
   chainMode: 'current', // チェインの方式: 'current' 現行 / 'revised' 改正案(2003) / 'improved' 改善案(2024)
   doubtExtraRon: false, // ダウト追加ルール「ダウトロン固定2000点」: ダウトされたロンは通常精算+別判定2000点固定 (bd指示 2026-11-24: 個別チェックボックス)
@@ -1974,7 +1983,7 @@ function renderAll() {
   if (S.variant === 'napoleon' && G.napoleon && pi === G.napoleon.pi) flags += '<span>ナポレオン ' + G.napoleon.bid + '点・' + napoleonTrumpName(G.napoleon.trump) + '</span>';
     if (p.abilities && p.abilities.length) { flags += '<span class="ability">特技:' + p.abilities.map(function (aid) { var ab = ABILITIES.find(function (a) { return a.id === aid; }); return ab ? ab.name : ''; }).join('・') + '</span>'; }
     // ネット対戦: 切断中のリモート席にはバッジを出す (状態は G.netSeats、ホストが管理しスナップショットで配る)
-    if (typeof NET !== 'undefined' && NET && NET.mode !== 'off' && G.netSeats && G.netSeats[pi] && G.netSeats[pi].remote && !G.netSeats[pi].connected) flags += '<span class="net-down">切断中（CPU代打ち）</span>';
+    if (typeof NET !== 'undefined' && NET && NET.mode !== 'off' && G.netSeats && G.netSeats[pi] && G.netSeats[pi].remote && !G.netSeats[pi].connected) flags += '<span class="net-down">' + (G.netSeats[pi].grace ? '切断中（再接続待ち）' : '切断中（CPU代打ち）') + '</span>';
     var pond = p.discards.map(function (d) {
       return tileHTML(d.tile, { small: true, extra: ((d.riichi || d.stacked) ? 'riichi-d' : '') + (d.called ? ' called' : '') + (d.protected ? ' protected' : '') + ((S.variant === 'uno' && G.unoTopIds && G.unoTopIds.indexOf(d.tile.id) >= 0) ? ' uno-top' : '') });
     }).join('');
@@ -8814,7 +8823,9 @@ var NET = {
   roster: null,       // guest側: ホストから受け取った席/名前一覧 (待合室表示用)
   leaving: false,     // guest側: 自分から退出中は再接続しない
   hostGone: false,    // guest側: ホスト退出/卓消滅が確定したら再接続しない
-  reconnectTimer: null // guest側: 再接続タイマー
+  reconnectTimer: null, // guest側: 再接続タイマー
+  graceTimers: {},    // host側: 中継席 -> 切断猶予タイマー (bd指示 2026-12-17)
+  graceUntil: {}      // host側: 中継席 -> 猶予期限 (ms)
 };
 function netSendLobby(obj) { try { if (NET.lobbyWs && NET.lobbyWs.readyState === 1) NET.lobbyWs.send(JSON.stringify(obj)); } catch (e) {} }
 function netSendTable(obj) { try { if (NET.tableWs && NET.tableWs.readyState === 1) NET.tableWs.send(JSON.stringify(obj)); } catch (e) {} }
@@ -8829,7 +8840,7 @@ function netRefreshSeatsView() {
     if (i === 0) arr.push({ name: NET.name || G.players[0].name, remote: false, connected: true });
     else {
       var r = netGameToRelay(i);
-      if (r != null && NET.guests[r] && NET.guests[r].name) arr.push({ name: NET.guests[r].name, remote: true, connected: !!NET.guests[r].connected });
+      if (r != null && NET.guests[r] && NET.guests[r].name) arr.push({ name: NET.guests[r].name, remote: true, connected: !!NET.guests[r].connected, grace: !!(NET.graceTimers && NET.graceTimers[r]) });
       else arr.push({ name: G.players[i].name, remote: false, connected: true });
     }
   }
@@ -8941,12 +8952,48 @@ function netSeatConnected(seat) {
 function netRelayConnected(r) {
   return r != null && r > 0 && NET.seats[r] === 'remote' && !!NET.guests[r] && !!NET.guests[r].connected && !!NET.tableWs && NET.tableWs.readyState === 1;
 }
+/* 切断猶予 (bd指示 2026-12-17): 対局中にゲストが切断したら、卓設定の猶予の間は
+   CPU代打ちにせず選択待ちのまま保持し、再接続でそのまま再開する。
+   猶予を過ぎたら従来どおり netHostGuestDown でCPU代打ちに切り替える。
+   自分から退出した場合は猶予なしで即CPU代打ち。 */
+function netGraceMs() {
+  var v = Number(S.netGraceSec != null ? S.netGraceSec : 180);
+  return v > 0 ? v * 1000 : 0;
+}
+function netRelayInGrace(r) { return !!(r != null && NET.graceTimers && NET.graceTimers[r]); }
+function netSeatInGrace(seat) { return netRelayInGrace(netGameToRelay(seat)); }
+function netClearGrace(r) {
+  if (NET.graceTimers && NET.graceTimers[r]) { clearTimeout(NET.graceTimers[r]); delete NET.graceTimers[r]; }
+  if (NET.graceUntil) delete NET.graceUntil[r];
+}
 function netToken() {
   try {
     var t = localStorage.getItem('hensokuNetToken');
     if (!t) { t = 'tok-' + Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('hensokuNetToken', t); }
     return t;
   } catch (e) { return 'tok-eph-' + Math.random().toString(36).slice(2); }
+}
+/* ゲストの再読み込み復帰 (bd指示 2026-12-17、デフォルト動作):
+   入っている卓を端末に覚えておき、ページを開き直したら同じ卓・同じ席へ
+   自動で戻る (席はトークンで中継が返し、ホストが画面と選択待ちを再送する)。
+   自分から卓を出たとき・ホストが退出したときは記録を消す。 */
+function netResumeSave() {
+  if (NET.mode !== 'guest' || !NET.tableId) return;
+  try {
+    localStorage.setItem('hensokuNetResume', JSON.stringify({
+      tableId: NET.tableId, name: NET.name, seats: NET.tableSeats || 4, at: Date.now()
+    }));
+  } catch (e) {}
+}
+function netResumeClear() { try { localStorage.removeItem('hensokuNetResume'); } catch (e) {} }
+function netResumeLoad() {
+  try {
+    var raw = localStorage.getItem('hensokuNetResume');
+    if (!raw) return null;
+    var r = JSON.parse(raw);
+    if (!r || !r.tableId || Date.now() - (r.at || 0) > 24 * 3600 * 1000) { netResumeClear(); return null; }
+    return r;
+  } catch (e) { return null; }
 }
 
 /* ---------- プロンプト転送 (ホスト側) ---------- */
@@ -9066,31 +9113,43 @@ function netTimerTick() {
   else if (kind === 'discard') { var dw = G.discardWait; G.discardWait = null; if (dw) dw.resolve(netLocalTsumogiri()); }
   else if (kind === 'buttons') { resolvePending(netTimeoutButtonValue(buttons)); }
 }
+function netArmPromptTimer(id, entry, ms) {
+  // 持ち時間タイマーを (再) 装填する。切断猶予中は止めておき、再接続時に残りで再開する
+  if (entry.timer) { clearTimeout(entry.timer); entry.timer = null; }
+  if (!(ms > 0)) return;
+  entry.startedAt = Date.now();
+  entry.limMs = ms;
+  entry.timer = setTimeout(function () {
+    if (NET.pendingPrompts[id] !== entry) return;
+    delete NET.pendingPrompts[id];
+    entry.timer = null;
+    if (entry.budgetSeat != null && NET.callBudget) delete NET.callBudget[entry.budgetSeat];
+    entry.resolve({ netDefault: true, value: entry.timeoutValueFn() });
+  }, ms);
+}
 function netPromptRaw(seat, kind, payload, defaultFn, tag) {
   // seat はゲーム席。pendingPrompts にはゲーム席で保持し、中継へは中継席に変換して送る
   return new Promise(function (resolve) {
-    if (!netSeatConnected(seat)) { resolve({ netDefault: true, value: defaultFn() }); return; }
+    // 切断猶予中の席へのプロンプトは既定解決せず、再接続まで待つ (bd指示 2026-12-17)
+    var inGrace = !netSeatConnected(seat) && netSeatInGrace(seat);
+    if (!netSeatConnected(seat) && !inGrace) { resolve({ netDefault: true, value: defaultFn() }); return; }
     var id = NET.promptSeq++;
-    var entry = { seat: seat, resolve: resolve, defaultFn: defaultFn, tag: tag };
+    var entry = { seat: seat, resolve: resolve, defaultFn: defaultFn, tag: tag,
+      timeoutValueFn: function () { return netTimeoutValue(seat, kind, payload, defaultFn); } };
     NET.pendingPrompts[id] = entry;
     var lim = netPromptLimitMs(seat, kind, tag);
     var pl = {};
     Object.keys(payload || {}).forEach(function (k) { pl[k] = payload[k]; });
     if (lim > 0) {
-      entry.startedAt = Date.now();
       if (NET.callBudget && NET.callBudget[seat]) entry.budgetSeat = seat;
-      entry.timer = setTimeout(function () {
-        if (NET.pendingPrompts[id] !== entry) return;
-        delete NET.pendingPrompts[id];
-        entry.timer = null;
-        if (entry.budgetSeat != null && NET.callBudget) delete NET.callBudget[entry.budgetSeat];
-        resolve({ netDefault: true, value: netTimeoutValue(seat, kind, payload, defaultFn) });
-      }, lim);
       pl.limitMs = lim;
+      entry.limMs = lim;
+      if (!inGrace) netArmPromptTimer(id, entry, lim);
     }
     var msg = { t: 'prompt', id: id, seat: netGameToRelay(seat), kind: kind };
     Object.keys(pl).forEach(function (k) { msg[k] = pl[k]; });
-    netSendTable(msg);
+    entry.msg = msg; // 再接続時の再送用
+    if (!inGrace) netSendTable(msg);
   });
 }
 async function netPromptButtons(seat, buttons) {
@@ -9110,7 +9169,7 @@ async function netPromptModal(seat, html, buttons) {
 }
 async function netPromptDiscard(pi, buttons, restrict) {
   while (true) {
-    if (!netSeatConnected(pi)) { var plan = cpuPlanDiscard(pi); return { tileId: plan.tileId }; }
+    if (!netSeatConnected(pi) && !netSeatInGrace(pi)) { var plan = cpuPlanDiscard(pi); return { tileId: plan.tileId }; }
     var r = await netPromptRaw(pi, 'discard', { buttons: buttons, restrict: restrict }, function () { var pl = cpuPlanDiscard(pi); return { tileId: pl.tileId }; });
     if (r.netDefault) return r.value;
     var v = r.value;
@@ -9410,8 +9469,9 @@ function netConnectTable(tableId, create) {
 function netOnTableMsg(m) {
   if (m.t === 'error') {
     // 再接続したのに卓が消えている (ホスト退出済み) 場合は、復帰不能として明示する
-    if (NET.mode === 'guest' && NET.seat != null && (m.reason === 'closed' || m.reason === 'full')) {
+    if (NET.mode === 'guest' && (NET.seat != null || NET.resuming) && (m.reason === 'closed' || m.reason === 'full')) {
       NET.hostGone = true;
+      netResumeClear();
       netStopReconnect(); netShowDownBanner(false);
       NET.started = false;
       showModal('<h3>ホストが退出しました</h3><p>この卓の対局は終了しました。</p><div class="modal-btns"><button id="btn-net-close2">閉じる</button></div>');
@@ -9423,6 +9483,8 @@ function netOnTableMsg(m) {
     NET.seat = m.seat;
     if (m.seat === 0) NET.mode = 'host';
     if (NET.mode === 'host') NET.seats[0] = 'local';
+    NET.resuming = false;
+    if (NET.mode === 'guest') netResumeSave(); // 再読み込み復帰用に卓を覚える
     netRenderMembers();
     return;
   }
@@ -9499,6 +9561,8 @@ function netHostOnGuestEvent(m) {
   var gameSeat = netRelayToGame(seat);
   if (m.event === 'join' || m.event === 'reconnect') {
     var isNewMember = !(NET.guests[seat] && NET.guests[seat].name);
+    var wasGrace = netRelayInGrace(seat);
+    netClearGrace(seat);
     NET.guests[seat] = { name: m.name, connected: true };
     NET.seats[seat] = 'remote';
     if (!NET.started && isNewMember) netSeatMemberChanged(); // 席順: 既定ランダム (手動調整済みなら維持)
@@ -9509,12 +9573,50 @@ function netHostOnGuestEvent(m) {
       netSendTable({ t: 'start', settings: JSON.parse(JSON.stringify(S)) });
       netSendSnapshots(true);
       renderAll();
+      if (wasGrace) log(m.name + ' が再接続しました');
+      // 切断猶予中に保持していた未回答プロンプトを再送し、持ち時間も残りで再開する
+      // (結果プロンプトは resultWait.rejoin が世代管理つきで再送するので除く)
+      Object.keys(NET.pendingPrompts).forEach(function (id) {
+        var e = NET.pendingPrompts[id];
+        if (e.seat !== gameSeat || e.tag === 'result' || !e.msg) return;
+        if (e.limMs > 0) {
+          var remain = e.remainMs != null ? e.remainMs : e.limMs;
+          e.msg.limitMs = Math.max(remain, 3000);
+          netArmPromptTimer(id, e, e.msg.limitMs);
+          e.remainMs = null;
+        }
+        netSendTable(e.msg);
+      });
       // 結果画面の全員待ちの最中なら、その席にも結果プロンプトを再送する (再びブロック対象になる)
       if (NET.resultWait) NET.resultWait.rejoin(gameSeat);
     }
   } else if (m.event === 'disconnect') {
-    netHostGuestDown(seat);
+    // 対局中の切断は猶予の間だけ再接続を待つ (bd指示 2026-12-17)。
+    // 待合室での切断と猶予なし設定では従来どおり即CPU代打ち
+    if (NET.started && netGraceMs() > 0 && NET.guests[seat] && NET.guests[seat].name && !netRelayInGrace(seat)) {
+      NET.guests[seat].connected = false;
+      // その席の未回答プロンプトの持ち時間を止める (既定解決はしない)
+      Object.keys(NET.pendingPrompts).forEach(function (id) {
+        var e = NET.pendingPrompts[id];
+        if (e.seat === gameSeat && e.timer) {
+          e.remainMs = Math.max(0, (e.limMs || 0) - (Date.now() - (e.startedAt || Date.now())));
+          clearTimeout(e.timer); e.timer = null;
+        }
+      });
+      NET.graceUntil[seat] = Date.now() + netGraceMs();
+      NET.graceTimers[seat] = setTimeout(function () {
+        netClearGrace(seat);
+        log((NET.guests[seat] && NET.guests[seat].name || 'ゲスト') + ' の再接続猶予が切れたため、CPU代打ちに切り替えます');
+        netHostGuestDown(seat);
+        if (NET.started && G) { netRefreshSeatsView(); renderAll(); }
+        netRenderMembers();
+      }, netGraceMs());
+      log(m.name + ' の接続が切れました。再接続を待っています（最大' + Math.round(netGraceMs() / 60000 * 10) / 10 + '分）');
+    } else if (!netRelayInGrace(seat)) {
+      netHostGuestDown(seat);
+    }
   } else if (m.event === 'leave') {
+    netClearGrace(seat);
     if (!NET.started) { delete NET.guests[seat]; NET.seats[seat] = 'cpu'; netSeatMemberChanged(); }
     else netHostGuestDown(seat);
   }
@@ -9525,6 +9627,7 @@ function netHostOnGuestEvent(m) {
 }
 function netHostGuestDown(seat) {
   // seat は中継席。NET.guests / NET.seats は中継席キー、対局状態と未回答プロンプトはゲーム席で扱う
+  netClearGrace(seat);
   if (NET.guests[seat]) NET.guests[seat].connected = false;
   if (NET.seats[seat] === 'remote') NET.seats[seat] = 'cpu';
   var gameSeat = netRelayToGame(seat);
@@ -9553,7 +9656,7 @@ function netHostStart() {
     if (i === 0) { p.name = NET.name || 'あなた'; p.isHuman = true; }
     else {
       var r = netGameToRelay(i);
-      if (r != null && NET.guests[r] && NET.guests[r].name) { p.name = NET.guests[r].name; p.isHuman = netRelayConnected(r); }
+      if (r != null && NET.guests[r] && NET.guests[r].name) { p.name = NET.guests[r].name; p.isHuman = netRelayConnected(r) || netRelayInGrace(r); }
       else { p.name = 'CPU ' + i; p.isHuman = false; }
     }
   }
@@ -9598,6 +9701,7 @@ function netGuestOnTableMsg(m) {
   if (m.t === 'speak') { speakCall(m.text); return; }
   if (m.t === 'hostLeft') {
     NET.hostGone = true;
+    netResumeClear();
     netStopReconnect(); netShowDownBanner(false);
     NET.started = false;
     showModal('<h3>ホストが退出しました</h3><p>この卓の対局は終了しました。</p><div class="modal-btns"><button id="btn-net-close2">閉じる</button></div>');
@@ -9623,6 +9727,7 @@ function netGuestBackToWaiting() {
 function netGuestStart(m) {
   NET.mode = 'guest';
   NET.started = true;
+  netResumeSave(); // 対局開始 (再送含む) で復帰記録の時刻を更新する
   NET.guestPrompt = null; // 再接続時の start 再送では、古いプロンプトを持ち越さない
   if (m.settings) Object.keys(m.settings).forEach(function (k) { S[k] = m.settings[k]; });
   $('settings-panel').classList.add('hidden');
@@ -9816,6 +9921,7 @@ function netShowTableView() {
   netRenderMembers();
 }
 function netCreateTable() {
+  netResumeClear(); // 自分で卓を作るならゲスト復帰記録は不要
   NET.name = ($('net-name').value || '').trim() || 'ゲスト';
   try { localStorage.setItem('hensokuNetName', NET.name); } catch (e) {}
   NET.token = netToken();
@@ -9844,6 +9950,8 @@ function netJoinTable(tableId) {
 }
 function netLeaveTable() {
   NET.leaving = true; // 自分からの退出では再接続バナーを出さない
+  netResumeClear();
+  Object.keys(NET.graceTimers || {}).forEach(function (r) { netClearGrace(r); });
   netStopReconnect(); netShowDownBanner(false);
   netSendTable({ t: 'leave' });
   try { if (NET.tableWs) NET.tableWs.close(); } catch (e) {}
@@ -9884,6 +9992,8 @@ function netInit() {
   if (tlSel) { tlSel.value = String(S.netTimeLimit || 0); tlSel.addEventListener('change', function () { S.netTimeLimit = Number(tlSel.value); saveSettings(); }); }
   var ncSel = $('net-cpuwait');
   if (ncSel) { ncSel.value = String(S.netCpuWait != null ? S.netCpuWait : 1); ncSel.addEventListener('change', function () { S.netCpuWait = Number(ncSel.value); saveSettings(); }); }
+  var grSel = $('net-grace');
+  if (grSel) { grSel.value = String(S.netGraceSec != null ? S.netGraceSec : 180); grSel.addEventListener('change', function () { S.netGraceSec = Number(grSel.value); saveSettings(); }); }
   setInterval(netTimerTick, 200);
   $('net-create').addEventListener('click', netCreateTable);
   $('net-start').addEventListener('click', netHostStart);
@@ -9919,6 +10029,20 @@ function netInit() {
   if (mTgl) mTgl.addEventListener('click', function () {
     var body = $('net-match-chat-body'); if (body) body.classList.toggle('hidden');
   });
+  // ゲスト再読み込み復帰 (デフォルト): 前回入っていた卓があれば自動で戻る
+  var resume = netResumeLoad();
+  if (resume) {
+    NET.name = resume.name || nameEl.value || 'ゲスト';
+    nameEl.value = NET.name;
+    NET.token = netToken();
+    NET.mode = 'guest';
+    NET.leaving = false; NET.hostGone = false;
+    NET.resuming = true;
+    NET.tableSeats = resume.seats || 4;
+    $('net-panel').classList.remove('hidden');
+    netConnectTable(resume.tableId, null);
+    netShowTableView();
+  }
 }
 netInit();
 statsSend('visit'); // アクセス統計: ページ表示を数える (公開サイトのみ、ページ読み込みごとに1回)
