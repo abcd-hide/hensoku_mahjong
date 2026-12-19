@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>変則麻雀 [build 2026-12-19-162]</title>
+<title>変則麻雀 [build 2026-12-19-163]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; background: #0d2f1d; color: #f2f2e8; }
@@ -260,7 +260,7 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
 <body>
 <div id="net-banner" class="hidden">中継との接続が切れました。再接続しています…</div>
 <header>
-  <h1>変則麻雀<span class="build">build 2026-12-19-162</span></h1>
+  <h1>変則麻雀<span class="build">build 2026-12-19-163</span></h1>
   <div class="head-btns">
     <button id="btn-credit">クレジット</button>
     <button id="btn-rules">ルール詳細</button>
@@ -7927,6 +7927,16 @@ function adjustPayment(payer, winner, amount) {
   if (hasAbility(payer, 'hangaku')) a = Math.ceil(a / 2 / 100) * 100;
   return a;
 }
+/* 結果表示用: 半額/オーマイ2倍で支払いが変わったことが分かる注記 (bd指示 2026-12-19)。
+   修正が無ければ空文字。両方持ちで相殺した場合も理由を出す。 */
+function paymentAdjustNote(payer, base, pay) {
+  if (S.variant !== 'roleplay') return '';
+  var reasons = [];
+  if (hasAbility(payer, 'oomai')) reasons.push('特技「オーマイ」で2倍');
+  if (hasAbility(payer, 'hangaku')) reasons.push('特技「半額」で半額');
+  if (!reasons.length) return '';
+  return '（' + base + '点 → ' + reasons.join('・') + 'で' + pay + '点）';
+}
 async function doWinTsumo(pi, ev, special) {
   if (S.variant === 'chain') { await chainHandleWin({ pi: pi, ev: ev, type: 'tsumo', discarder: null, tile: null }); return; }
   if (S.variant === 'poverty') G.nextPoverty = { kind: 'tsumo', tycoon: pi };
@@ -7944,18 +7954,21 @@ async function doWinTsumo(pi, ev, special) {
     details = '';
   } else {
     var collected = 0; // 実際に支払われた基本点の合計 (サンマは2人分しかないので score.total とずれる)
+    var payNotes = [];
     G.players.forEach(function (q, qi) {
       if (qi === pi) return;
       var basePay = (pi === G.dealer || qi === G.dealer) ? (ev.score.dealerPay || ev.score.all) : ev.score.childPay;
       if (ev.score.all) basePay = ev.score.all;
-      if (hasAbility(q, 'tsumorarenai')) { log(q.name + ' は特技「ツモられない」で支払いなし'); return; }
+      if (hasAbility(q, 'tsumorarenai')) { log(q.name + ' は特技「ツモられない」で支払いなし'); payNotes.push(q.name + ' は特技「ツモられない」で支払いなし'); return; }
       collected += basePay;
       var pay = adjustPayment(q, p, basePay + G.honba * 100);
+      var note = paymentAdjustNote(q, basePay + G.honba * 100, pay);
+      if (note) payNotes.push(q.name + ' の支払い' + note);
       q.score -= pay; p.score += pay;
     });
     dispTotal = collected;
     if (G.kyotaku) { p.score += G.kyotaku * 1000; log(p.name + ' は供託 ' + G.kyotaku * 1000 + '点を受け取った'); G.kyotaku = 0; }
-    details = 'ツモ ' + (ev.score.label || '');
+    details = 'ツモ ' + (ev.score.label || '') + (payNotes.length ? '<br>' + payNotes.join('<br>') : '');
   }
   log(p.name + ' ツモ上がり ' + hanText(ev) + ev.fu + '符 ' + dispTotal + '点');
   await finishHand({ winner: pi, ev: ev, html: winDetailHTML(p, ev, p.name + ' ツモ上がり', special ? null : { kind: 'tsumo', tile: G.lastDrawn }, dispTotal) + '<p>' + details + '</p>' });
@@ -7985,7 +7998,7 @@ async function doWinRon(winners, discarderIdx, tile) {
       discarder.score -= pay; p.score += pay;
       if (wi === 0 && G.kyotaku) { p.score += G.kyotaku * 1000; G.kyotaku = 0; }
       log(p.name + ' ロン上がり ' + hanText(ev) + ev.fu + '符 ' + pay + '点');
-      html += winDetailHTML(p, ev, p.name + ' ロン上がり', { kind: 'ron', tile: tile, fromName: discarder.name }) + '<p>' + discarder.name + ' から ' + pay + '点</p>';
+      html += winDetailHTML(p, ev, p.name + ' ロン上がり', { kind: 'ron', tile: tile, fromName: discarder.name }) + '<p>' + discarder.name + ' から ' + pay + '点' + paymentAdjustNote(discarder, ev.score.total + G.honba * 300, pay) + '</p>';
       if (S.variant === 'napoleon') html += napoleonRonExtras(w.pi, discarderIdx, ev.score.total);
     }
   }
