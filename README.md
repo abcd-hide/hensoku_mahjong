@@ -1,3 +1,11 @@
+# Hensoku Mahjong
+
+Open `index.html` in a browser to play (no server needed, works offline).
+The game is available in **English and Japanese** — use the language selector
+in the header (non-Japanese browsers start in English automatically).
+16 variant mahjong games (plus standard riichi), vs CPU or online with friends.
+Developed with the assistance of generative AI.
+
 # 変則麻雀
 
 `index.html` をブラウザで開くだけで遊べます（サーバー不要・オフライン可）。
