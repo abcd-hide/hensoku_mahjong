@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>変則麻雀 [build 2026-12-20-164]</title>
+<title>変則麻雀 [build 2026-12-21-165]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; background: #0d2f1d; color: #f2f2e8; }
@@ -265,7 +265,7 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
 <body>
 <div id="net-banner" class="hidden">中継との接続が切れました。再接続しています…</div>
 <header>
-  <h1>変則麻雀<span class="build">build 2026-12-20-164</span></h1>
+  <h1>変則麻雀<span class="build">build 2026-12-21-165</span></h1>
   <div class="head-btns">
     <label id="lang-label">言語 <select id="set-lang"><option value="ja">日本語</option><option value="en">English</option></select></label>
     <button id="btn-credit">クレジット</button>
@@ -1424,6 +1424,7 @@ var I18N_EN = {
 " の『次へ』を待っています…": " — waiting for \"Next\"…",
 " のストップは却下された（": "'s stop was rejected (",
 " のダウトは失敗（ダウト別判定: ": "'s doubt failed (separate doubt judgement: ",
+"点＋ダウト別判定": " pts + separate doubt judgement ",
 " のダウト成功）</h3>": "'s doubt succeeded)</h3>",
 " のチームが2人上がったため）": "'s team got two winners)",
 " のリーチはこの組で確定した（次の組は自由に切れる）": "'s riichi is locked in for this set (free to discard in the next set)",
@@ -1776,7 +1777,7 @@ var I18N_EN = {
 "アプリでは、残りの3枚は並べ替えることができず、そのまま山の上に戻ります。": "In this app, the remaining 3 tiles cannot be reordered and go back on top of the wall as they are.",
 "アプリでは、設定の「チェイン: 方式」で「改善案」を選ぶとこの方式になります（宣言も却下もなく、どちらかのチームが2人上がるまで続きます。1-3人目のペアのボーナスは半分・切り上げ）。初期設定は現行方式です。": "In the app, choosing \"Improved\" for \"Chain: Mode\" in settings uses this mode (no declarations or rejections; play continues until one team has two winners. The bonus for the 1st-3rd pair is halved, rounded up). The default setting is the current mode.",
 "アプリでは、設定の「チェイン: 方式」で「改正案」を選ぶとこの改正案が適用されます（初めにあがったチームのストップ却下は3000点・+1翻アップなし（2チーム目のストップ却下は2000点）。チェイン却下は2000点のまま）。初期設定は現行方式です。": "In the app, choosing \"Revised\" for \"Chain: Mode\" in settings applies this revised version (rejecting the first winning team's stop costs 3000 pts with no +1 han increase (rejecting the second team's stop costs 2000 pts); rejecting a chain stays at 2000 pts). The default setting is the current mode.",
-"アプリでは、設定のチェックボックス「ダウトロン固定2000点」「ダウト割れ目」で、この2つの追加ルールを別々にONにできます（ダウトロンは通常精算＋別判定2000点固定、割れ目はダウト関係の点数が全て2倍）。初期設定はどちらもOFFです。": "In this app, the settings checkboxes \"Doubt ron fixed 2000 pts\" and \"Doubt wareme\" let you turn these two extra rules on separately (doubt ron is normal settlement plus a separate fixed 2000-point judgement, wareme doubles all doubt-related points). Both are OFF by default.",
+"アプリでは、設定のチェックボックス「ダウトロン固定2000点」「ダウト割れ目」で、この2つの追加ルールを別々にONにできます（ダウトロンは別判定2000点固定で、見破ったらロン点＋2000点を逆払い、見破れなかったらロン点＋2000点を受け取る、割れ目はダウト関係の点数が全て2倍）。初期設定はどちらもOFFです。": "In this app, the settings checkboxes \"Doubt ron fixed 2000 pts\" and \"Doubt wareme\" let you turn these two extra rules on separately (doubt ron is a separate fixed 2000-point judgement: if the lie is seen through, the declarer pays the ron points plus 2000 back; if not, the winner receives the ron points plus 2000; wareme doubles all doubt-related points). Both are OFF by default.",
 "アプリでは「ゆっくりダウト」の予約制はなく、相手へのダウトはボタンでいつでも即解決されます（味方に即ダウトがかけられない点は原典どおりです）。": "In this app there is no reservation system for \"slow doubt\"; a doubt against an opponent is resolved immediately at any time with the button (the rule that you cannot immediate-doubt a teammate is as in the original).",
 "アプリでは「ドラの色違い」と「セーム1」が競合した場合はセーム1を上位としています（原典では両方とも「ドラの次」とされています）。": "In this app, when \"dora in another color\" and \"Same 1\" conflict, Same 1 ranks higher (in the original, both are described as \"next after dora\").",
 "アプリではこの著者注の任意ルールを採用しています（リーチは-1翻、食い上がりは開いた副露1つにつき+1翻）。": "This app adopts this optional rule from the author's note (riichi is -1 han, and an open win is +1 han per open meld).",
@@ -5373,17 +5374,14 @@ async function doubtSettleRon(qi, pi, tile, trueEv, fakeEv, doubtIt, houtei) {
     if (bonus && bonus.score.total > evF.score.total) {
       evF = { yaku: [{ name: bonus.name, han: bonus.han, yakuman: bonus.yakumanCount }], han: bonus.han, fu: 40, yakumanCount: bonus.yakumanCount, score: bonus.score, label: L(MJ.HAN_LABEL(bonus.han, bonus.yakumanCount, engineSettings())) };
     }
-    if (doubtIt && S.doubtExtraRon) {
-      // 追加ルール: 嘘ロンでも上がり自体は通常精算し、ダウトの成否は別判定で処理する
-      var jR = doubtRonJudgment(true);
-      // トビでも先に結果画面を出す (対戦終了は finishHand の「次へ」後の判定に任せる) (bd報告 2026-12-03)
-      await finishWith(evF, L('嘘ロン（追加ルール: 通常精算＋別判定）'), '<p>' + jR.text + '</p>', jR.net);
-      return true;
-    }
     if (doubtIt) {
-      q.score -= evF.score.total; discarder.score += evF.score.total;
+      // 追加ルール (別判定) でも、見破ったらロン点に判定点を上乗せした
+      // 合計全体を宣言者から見破った側へやり取りする (bd指示 2026-12-21)
+      var jAmt = S.doubtExtraRon ? ((G.doubtWareme >= 0 && (G.doubtWareme === qi || G.doubtWareme === pi)) ? 4000 : 2000) : 0;
+      var revAmt = evF.score.total + jAmt;
+      q.score -= revAmt; discarder.score += revAmt;
       // トビでも先に結果画面を出す (対戦終了は finishHand の「次へ」後の判定に任せる) (bd報告 2026-12-03)
-      log(q.name + L(' のロンは嘘だった！ ') + discarder.name + L(' が ') + evF.score.total + L(' 点を逆にもらって、この局は終了'));
+      log(q.name + L(' のロンは嘘だった！ ') + discarder.name + L(' が ') + revAmt + L(' 点を逆にもらって、この局は終了'));
       renderAll();
       var waitsF = playerWaits(q);
       var labelF = L(MJ.HAN_LABEL(evF.han, evF.yakumanCount || 0, engineSettings()));
@@ -5399,7 +5397,8 @@ async function doubtSettleRon(qi, pi, tile, trueEv, fakeEv, doubtIt, houtei) {
         '<p class="win-total"><b>' + (evF.yakumanCount ? labelF + ' ' + evF.score.total + L('点')
           : evF.han + L('翻 ') + evF.fu + L('符') + (labelF ? ' ' + labelF : '') + ' ' + evF.score.total + L('点')) + '</b>' +
           (evF.wildPenaltyApplied ? L('（オールマイティ ') + evF.wildPenaltyApplied + L('枚で -') + evF.wildPenaltyApplied + L('翻済み）') : '') + '</p>' +
-        '<p>' + q.name + L(' が ') + discarder.name + L(' に ') + evF.score.total + L('点を支払いました（嘘ロンの逆払い）</p>') +
+        '<p>' + q.name + L(' が ') + discarder.name + L(' に ') + revAmt + L('点を支払いました（嘘ロンの逆払い') +
+          (jAmt ? L(' ') + evF.score.total + L('点＋ダウト別判定') + jAmt + L('点') : '') + '）</p>' +
         L('<p>この局はこれで終了します</p>');
       // 連荘判定は「ロンしたプレイヤー」側にある (見破った側ではない)
       await finishHand({ winner: qi, ev: evF, html: htmlF, multiWinners: [qi] });
@@ -11273,7 +11272,7 @@ var RULE_PAGES = [
   "notes": {
    "kakan": L("アプリでは加槓にも嘘をつけます。伏せたポン（公開済みのポンも含みます）に手牌から1枚を伏せて加えてカンだと主張でき、その加えた1枚がダウトの対象になります（原典に加槓の嘘の規定はありません）。"),
    "score": L("アプリでは点数は設定の「開始点」「返し点」で決まります。原典の推奨（15000持ち・15000返し）で遊びたいときは、開始点に15000・返し点に15000を設定してください。"),
-   "extra": L("アプリでは、設定のチェックボックス「ダウトロン固定2000点」「ダウト割れ目」で、この2つの追加ルールを別々にONにできます（ダウトロンは通常精算＋別判定2000点固定、割れ目はダウト関係の点数が全て2倍）。初期設定はどちらもOFFです。")
+   "extra": L("アプリでは、設定のチェックボックス「ダウトロン固定2000点」「ダウト割れ目」で、この2つの追加ルールを別々にONにできます（ダウトロンは別判定2000点固定で、見破ったらロン点＋2000点を逆払い、見破れなかったらロン点＋2000点を受け取る、割れ目はダウト関係の点数が全て2倍）。初期設定はどちらもOFFです。")
   }
  },
  {
