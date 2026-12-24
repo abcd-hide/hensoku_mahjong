@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>変則麻雀 [build 2026-12-21-165]</title>
+<title>変則麻雀 [build 2026-12-24-166]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; background: #0d2f1d; color: #f2f2e8; }
@@ -138,6 +138,7 @@ legend { font-weight: bold; padding: 0 6px; }
 /* オールマイティ牌の枠は廃止 (bd指示 2026-11-19: 枠があると牌が判別しづらい)。★バッジは残す */
 .tile .tbadge { position: absolute; top: -5px; right: -3px; font-size: 13px; color: #ffdf4d; text-shadow: 0 0 3px #7a5200, 0 0 2px #7a5200; z-index: 2; }
 .tile.called { opacity: .45; }
+.tile.tsumogiri { filter: brightness(.68); }
 .tile.riichi-d { transform: rotate(90deg); margin: .72em .55em; }
 .tile.protected img { outline: 2px solid #7ec8ff; outline-offset: -2px; }
 .tile.uno-top img { outline: 3px solid #ef5350; outline-offset: -3px; box-shadow: 0 0 7px rgba(239, 83, 80, .95); border-radius: 14%; }
@@ -224,6 +225,9 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
 #modal-box button:focus, #action-bar button:focus { outline: 3px solid #ffb340; outline-offset: 1px; }
 
 #credit-line { font-size: 12px; color: #b9c4a8; padding: 3px 10px 0; }
+#credit-line .build { color: #9fc3ab; margin-right: 8px; }
+#credit-line #lang-label { margin-right: 10px; }
+.set-subhead { font-weight: bold; margin: 8px 0 4px; }
 
 /* ---------- ルール詳細ブラウザ (原典表示用オーバーレイ。対局用 #modal とは独立) ---------- */
 #rules-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; z-index: 60; }
@@ -265,9 +269,8 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
 <body>
 <div id="net-banner" class="hidden">中継との接続が切れました。再接続しています…</div>
 <header>
-  <h1>変則麻雀<span class="build">build 2026-12-21-165</span></h1>
+  <h1>変則麻雀</h1>
   <div class="head-btns">
-    <label id="lang-label">言語 <select id="set-lang"><option value="ja">日本語</option><option value="en">English</option></select></label>
     <button id="btn-credit">クレジット</button>
     <button id="btn-rules">ルール詳細</button>
     <button id="btn-report">要望・バグ報告</button>
@@ -278,7 +281,7 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
     <button id="btn-newmatch">CPU戦開始</button>
   </div>
 </header>
-<div id="credit-line">収録ルール（4枚ヅモを除く）考案： ひで ほか</div>
+<div id="credit-line"><span class="build">build 2026-12-24-166</span> <label id="lang-label">言語 <select id="set-lang"><option value="ja">日本語</option><option value="en">English</option></select></label> 収録ルール（4枚ヅモを除く）考案： ひで ほか</div>
 
 <section id="settings-panel">
   <h2>対戦設定</h2>
@@ -409,9 +412,6 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
       <label><input type="checkbox" id="set-nagashi"> 流し満貫</label>
       <label><input type="checkbox" id="set-nishiiri"> 西入り（30000点返しでトップが30400点以下なら次の風へ進む）</label>
       <label><input type="checkbox" id="set-agariyame"> 上がり止め（最終局に親が上がって単独トップなら連荘せず終了）</label>
-      <label><input type="checkbox" id="set-sound"> 効果音（打牌音）</label>
-      <label><input type="checkbox" id="set-voice"> ボイス（ポン/チー/カン/ロン/ツモ/リーチ）</label>
-      <label>ボイスの声 <select id="set-voicegender"><option value="auto">おまかせ</option><option value="female">女性</option><option value="male">男性</option></select></label>
     </fieldset>
     <fieldset>
       <legend>ローカル役・特殊役</legend>
@@ -425,6 +425,12 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
       <label><input type="checkbox" id="set-daisharin"> 大車輪・大竹林・大数隣（役満）</label>
       <label><input type="checkbox" id="set-renkou"> 三連刻（2翻）・四連刻（役満）</label>
       <p class="note">ダブル立直は常時採用。役満の複合・数えは上の設定に従う。</p>
+      <hr>
+      <p class="set-subhead">その他</p>
+      <label><input type="checkbox" id="set-sound"> 効果音（打牌音）</label>
+      <label><input type="checkbox" id="set-voice"> ボイス（ポン/チー/カン/ロン/ツモ/リーチ）</label>
+      <label>ボイスの声 <select id="set-voicegender"><option value="auto">おまかせ</option><option value="female">女性</option><option value="male">男性</option></select></label>
+      <label><input type="checkbox" id="set-tsumogiri"> 手出し/自摸切り表示（自摸切りを少し暗く）</label>
     </fieldset>
   </div>
   <div class="set-actions">
@@ -1425,6 +1431,8 @@ var I18N_EN = {
 " のストップは却下された（": "'s stop was rejected (",
 " のダウトは失敗（ダウト別判定: ": "'s doubt failed (separate doubt judgement: ",
 "点＋ダウト別判定": " pts + separate doubt judgement ",
+"その他": "Other",
+"手出し/自摸切り表示（自摸切りを少し暗く）": "Show tedashi/tsumogiri (tsumogiri slightly darker)",
 " のダウト成功）</h3>": "'s doubt succeeded)</h3>",
 " のチームが2人上がったため）": "'s team got two winners)",
 " のリーチはこの組で確定した（次の組は自由に切れる）": "'s riichi is locked in for this set (free to discard in the next set)",
@@ -2424,7 +2432,7 @@ var DEFAULT_SETTINGS = {
   aka: true, ura: true, kandora: true, ippatsu: true, kuitan: true, kiriage: true,
   pinfu30: false, kazoe: true, doubleYakuman: true, atamahane: true, tobi: true, nagashi: true,
   nishiiri: false, agariyame: false, // 西入り / 上がり止め (bd要望 2026-11-27、デフォルトは従来動作)
-  openRiichi: true, renho: 'off', daisharin: true, renkou: true, sound: true, voice: true, voiceGender: 'auto',
+  openRiichi: true, renho: 'off', daisharin: true, renkou: true, sound: true, voice: true, voiceGender: 'auto', showTsumogiri: false,
   noCall: false, // 鳴きなしフラグ: ONの間、他家の捨て牌への鳴きは自動でパスする
   noDoubtClaim: false, // ダウト主張なしフラグ: ONの間、ダウトの主張は自動でパスする (鳴きなしとは別ボタン)
   doubtWilds: 4, // オールマイティ枚数 (4/6/8。通常オールマイティとダウト系で共用、build127)
@@ -3043,7 +3051,7 @@ function renderAll() {
     // ネット対戦: 切断中のリモート席にはバッジを出す (状態は G.netSeats、ホストが管理しスナップショットで配る)
     if (typeof NET !== 'undefined' && NET && NET.mode !== 'off' && G.netSeats && G.netSeats[pi] && G.netSeats[pi].remote && !G.netSeats[pi].connected) flags += '<span class="net-down">' + (G.netSeats[pi].grace ? L('切断中（再接続待ち）') : L('切断中（CPU代打ち）')) + '</span>';
     var pond = p.discards.map(function (d) {
-      return tileHTML(d.tile, { small: true, extra: ((d.riichi || d.stacked) ? 'riichi-d' : '') + (d.called ? ' called' : '') + (d.protected ? ' protected' : '') + ((S.variant === 'uno' && G.unoTopIds && G.unoTopIds.indexOf(d.tile.id) >= 0) ? ' uno-top' : '') });
+      return tileHTML(d.tile, { small: true, extra: ((d.riichi || d.stacked) ? 'riichi-d' : '') + (d.called ? ' called' : '') + ((S.showTsumogiri && d.tsumogiri) ? ' tsumogiri' : '') + (d.protected ? ' protected' : '') + ((S.variant === 'uno' && G.unoTopIds && G.unoTopIds.indexOf(d.tile.id) >= 0) ? ' uno-top' : '') });
     }).join('');
     // 捨て牌が増えたら1行の枚数を増やして、手牌と重ならないようにする (19+: 9枚/行, 28+: 12枚/行・牌も小さく)
     var pondCls = p.discards.length >= 28 ? 'pond wide2' : (p.discards.length >= 19 ? 'pond wide' : 'pond');
@@ -3828,7 +3836,8 @@ if (plan.protect && hasAbility(p, 'ataranai')) {
 p.abilityState.ataranaiUsed = (p.abilityState.ataranaiUsed || 0) + 1;
 log(p.name + L(' は「当たらない」を宣言して切った（残り') + (2 - p.abilityState.ataranaiUsed) + L('回）'));
 }
-var drec = { tile: tile, riichi: isRiichiDiscard, protected:!!plan.protect, called: false};
+var drec = { tile: tile, riichi: isRiichiDiscard, protected:!!plan.protect, called: false,
+  tsumogiri: !!((G.lastDrawn && tile.id === G.lastDrawn.id) || (G.sashiDrawnIds && G.sashiDrawnIds.indexOf(tile.id) >= 0))};
 if (p.stackMarkTurn) { drec.stacked = true; p.stackMarkTurn = false; }
 p.discards.push(drec);
 p.discardTypes.push(tile.t);
@@ -9499,7 +9508,7 @@ function bindSettings() {
   var map = [['aka', 'set-aka'], ['ura', 'set-ura'], ['kandora', 'set-kandora'], ['ippatsu', 'set-ippatsu'], ['kuitan', 'set-kuitan'],
     ['kiriage', 'set-kiriage'], ['pinfu30', 'set-pinfu30'], ['kazoe', 'set-kazoe'], ['doubleYakuman', 'set-doubleyakuman'],
     ['atamahane', 'set-atamahane'], ['tobi', 'set-tobi'], ['nagashi', 'set-nagashi'], ['openRiichi', 'set-openriichi'],
-    ['daisharin', 'set-daisharin'], ['renkou', 'set-renkou'], ['sound', 'set-sound'], ['voice', 'set-voice'],
+    ['daisharin', 'set-daisharin'], ['renkou', 'set-renkou'], ['sound', 'set-sound'], ['voice', 'set-voice'], ['showTsumogiri', 'set-tsumogiri'],
     ['doubtExtraRon', 'set-doubtextraron'], ['doubtExtraWareme', 'set-doubtextrawareme'],
     ['nishiiri', 'set-nishiiri'], ['agariyame', 'set-agariyame']];
   document.querySelectorAll('input[name="variant"]').forEach(function (el) {
@@ -9522,7 +9531,7 @@ function bindSettings() {
   refreshSanmaGating();
   map.forEach(function (pair) {
     var el = $(pair[1]); el.checked = !!S[pair[0]];
-    el.addEventListener('change', function () { S[pair[0]] = el.checked; saveSettings(); });
+    el.addEventListener('change', function () { S[pair[0]] = el.checked; saveSettings(); if (pair[0] === 'showTsumogiri' && typeof G !== 'undefined' && G) renderAll(); });
   });
   $('set-length').value = S.length; $('set-length').addEventListener('change', function (e) { S.length = e.target.value; saveSettings(); });
   $('set-start').value = String(S.startScore); $('set-start').addEventListener('change', function (e) { S.startScore = Number(e.target.value); saveSettings(); });
