@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>変則麻雀 [build 2026-12-24-166]</title>
+<title>変則麻雀 [build 2026-12-26-167]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; background: #0d2f1d; color: #f2f2e8; }
@@ -264,6 +264,57 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
 .set-grid label { overflow-wrap: break-word; }
 .set-grid select { max-width: 100%; }
 
+/* ---------- 豪華化 + カットイン (build167, bd指示 2026-12-26) ---------- */
+#table {
+  background:
+    radial-gradient(ellipse at center, rgba(255,240,190,.14), rgba(0,0,0,0) 55%),
+    radial-gradient(circle at center, #2a8a52, #175c34 58%, #0e4023 100%);
+  border: 14px solid #4a2f18;
+  outline: 3px solid #c9a227;
+  box-shadow: inset 0 0 90px rgba(0,0,0,.55), inset 0 0 0 4px rgba(201,162,39,.35), 0 10px 34px rgba(0,0,0,.6);
+}
+#center-box {
+  background: linear-gradient(160deg, rgba(16,52,32,.96), rgba(5,28,16,.96));
+  border: 3px solid #c9a227;
+  box-shadow: 0 0 0 2px rgba(0,0,0,.55), 0 0 22px rgba(201,162,39,.35), inset 0 0 26px rgba(0,0,0,.6);
+}
+#round-info { color: #ffe9a8; text-shadow: 0 2px 3px rgba(0,0,0,.8), 0 0 14px rgba(255,210,90,.35); }
+.cscore { position: absolute; font-size: 1.35em; font-weight: bold; color: #ffd76a; text-shadow: 0 1px 2px #000; white-space: nowrap; }
+.cscore.cs-0 { bottom: .25em; left: 50%; transform: translateX(-50%); }
+.cscore.cs-2 { top: .25em; left: 50%; transform: translateX(-50%) rotate(180deg); }
+.cscore.cs-1 { right: .3em; top: 50%; transform: translateY(-50%) rotate(-90deg); transform-origin: center; }
+.cscore.cs-3 { left: .3em; top: 50%; transform: translateY(-50%) rotate(90deg); transform-origin: center; }
+.tile {
+  box-shadow: inset 0 0 0 1px rgba(120,90,40,.35), 0 .16em 0 #c9b48a, 0 .34em .4em rgba(0,0,0,.5);
+}
+
+.tile img { filter: saturate(1.12) contrast(1.05) drop-shadow(0 1px 1px rgba(0,0,0,.45)); }
+#human-hand .tile-wrap:hover .tile { box-shadow: 0 0 0 3px #ffd76a, 0 .16em 0 #c9b48a, 0 .34em .4em rgba(0,0,0,.5); }
+#human-hand .tile-wrap.key-selected .tile { box-shadow: 0 0 0 3px #ff9d2e, 0 .16em 0 #c9b48a, 0 .34em .4em rgba(0,0,0,.5); }
+.sinfo { background: linear-gradient(180deg, rgba(20,60,38,.92), rgba(8,34,20,.92)); border: 1px solid rgba(201,162,39,.55); }
+
+/* カットイン: 位置で発したプレイヤーが分かる (0=下 1=右 2=上 3=左) */
+#cutin { position: absolute; z-index: 30; pointer-events: none; font-weight: 900; font-size: 7em;
+  letter-spacing: .04em; white-space: nowrap; opacity: 0;
+  text-shadow: 0 3px 0 rgba(0,0,0,.55), 0 0 26px rgba(0,0,0,.45), 2px 2px 0 #000, -2px 2px 0 #000, 2px -2px 0 #000, -2px -2px 0 #000; }
+#cutin.show { animation: cutin-pop 1s ease-out forwards; }
+#cutin.cutin-pos-0 { left: 50%; bottom: 24%; transform: translateX(-50%); }
+#cutin.cutin-pos-2 { left: 50%; top: 24%; transform: translateX(-50%) rotate(180deg); }
+#cutin.cutin-pos-1 { right: 6%; top: 50%; transform: translateY(-50%) rotate(-90deg); }
+#cutin.cutin-pos-3 { left: 6%; top: 50%; transform: translateY(-50%) rotate(90deg); }
+#cutin.cutin-win { color: #ff5347; }
+#cutin.cutin-riichi { color: #57b6ff; }
+#cutin.cutin-call { color: #ffd76a; }
+#cutin.cutin-doubt { color: #c792ff; }
+#cutin.cutin-uno { color: #7dff8a; }
+@keyframes cutin-pop {
+  0% { opacity: 0; scale: .4; }
+  14% { opacity: 1; scale: 1.18; }
+  26% { scale: 1; }
+  78% { opacity: 1; }
+  100% { opacity: 0; scale: 1.04; }
+}
+
 </style>
 </head>
 <body>
@@ -281,7 +332,7 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
     <button id="btn-newmatch">CPU戦開始</button>
   </div>
 </header>
-<div id="credit-line"><span class="build">build 2026-12-24-166</span> <label id="lang-label">言語 <select id="set-lang"><option value="ja">日本語</option><option value="en">English</option></select></label> 収録ルール（4枚ヅモを除く）考案： ひで ほか</div>
+<div id="credit-line"><span class="build">build 2026-12-26-167</span> <label id="lang-label">言語 <select id="set-lang"><option value="ja">日本語</option><option value="en">English</option></select></label> 収録ルール（4枚ヅモを除く）考案： ひで ほか</div>
 
 <section id="settings-panel">
   <h2>対戦設定</h2>
@@ -430,6 +481,7 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
       <label><input type="checkbox" id="set-sound"> 効果音（打牌音）</label>
       <label><input type="checkbox" id="set-voice"> ボイス（ポン/チー/カン/ロン/ツモ/リーチ）</label>
       <label>ボイスの声 <select id="set-voicegender"><option value="auto">おまかせ</option><option value="female">女性</option><option value="male">男性</option></select></label>
+      <label><input type="checkbox" id="set-cutin"> カットイン（ポン/ロン等の大きな文字表示）</label>
       <label><input type="checkbox" id="set-tsumogiri"> 手出し/自摸切り表示（自摸切りを少し暗く）</label>
     </fieldset>
   </div>
@@ -497,9 +549,11 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
       <div id="wall-info"></div>
       <div id="dora-info"><span id="dora-label">ドラ表示</span><span id="dora-tiles"></span></div>
       <div id="variant-info"></div>
+      <span class="cscore cs-0"></span><span class="cscore cs-1"></span><span class="cscore cs-2"></span><span class="cscore cs-3"></span>
       <div id="center51"></div>
     </div>
     <div id="seats"></div>
+    <div id="cutin" class="hidden"></div>
   </div>
   <div id="action-bar"></div>
   <div id="net-timer" class="hidden"><div id="net-timer-track"><div id="net-timer-fill"></div></div><span id="net-timer-text"></span></div>
@@ -1432,6 +1486,7 @@ var I18N_EN = {
 " のダウトは失敗（ダウト別判定: ": "'s doubt failed (separate doubt judgement: ",
 "点＋ダウト別判定": " pts + separate doubt judgement ",
 "その他": "Other",
+"カットイン（ポン/ロン等の大きな文字表示）": "Cut-in (big call text)",
 "手出し/自摸切り表示（自摸切りを少し暗く）": "Show tedashi/tsumogiri (tsumogiri slightly darker)",
 " のダウト成功）</h3>": "'s doubt succeeded)</h3>",
 " のチームが2人上がったため）": "'s team got two winners)",
@@ -2432,7 +2487,7 @@ var DEFAULT_SETTINGS = {
   aka: true, ura: true, kandora: true, ippatsu: true, kuitan: true, kiriage: true,
   pinfu30: false, kazoe: true, doubleYakuman: true, atamahane: true, tobi: true, nagashi: true,
   nishiiri: false, agariyame: false, // 西入り / 上がり止め (bd要望 2026-11-27、デフォルトは従来動作)
-  openRiichi: true, renho: 'off', daisharin: true, renkou: true, sound: true, voice: true, voiceGender: 'auto', showTsumogiri: false,
+  openRiichi: true, renho: 'off', daisharin: true, renkou: true, sound: true, voice: true, voiceGender: 'auto', showTsumogiri: false, cutin: true,
   noCall: false, // 鳴きなしフラグ: ONの間、他家の捨て牌への鳴きは自動でパスする
   noDoubtClaim: false, // ダウト主張なしフラグ: ONの間、ダウトの主張は自動でパスする (鳴きなしとは別ボタン)
   doubtWilds: 4, // オールマイティ枚数 (4/6/8。通常オールマイティとダウト系で共用、build127)
@@ -2529,9 +2584,28 @@ function pickVoice() {
     return best;
   } catch (e) { return null; }
 }
-function speakCall(text) {
+var cutinTimer = null;
+function showCutin(text, pi) {
+  // カットイン (bd指示 2026-12-26): 大きな文字の位置で発したプレイヤーが分かる。
+  // 0=下 1=右 2=上 3=左。ゲストは自分のゲーム席を基準に相対化する。
+  if (!S.cutin) return;
+  var el = document.getElementById('cutin');
+  if (!el) return;
+  var rel = (typeof pi === 'number') ? pi : 0;
+  if (typeof NET !== 'undefined' && NET && NET.mode === 'guest' && NET.gameSeat != null && typeof G !== 'undefined' && G)
+    rel = ((pi - NET.gameSeat) % NP() + NP()) % NP();
+  var kind = { 'ロン': 'win', 'ツモ': 'win', 'リーチ': 'riichi', 'ダブルリーチ': 'riichi', 'ダウト': 'doubt', 'UNO': 'uno' }[text] || 'call';
+  el.textContent = L(text) + '！';
+  el.className = 'cutin-pos-' + rel + ' cutin-' + kind;
+  void el.offsetWidth;
+  el.classList.add('show');
+  if (cutinTimer) clearTimeout(cutinTimer);
+  cutinTimer = setTimeout(function () { el.classList.remove('show'); el.classList.add('hidden'); }, 1000);
+}
+function speakCall(text, pi) {
   // ネット対戦ホスト時: 申告音声はゲストにもイベントで送る (ゲスト側でローカル再生)
-  if (typeof NET !== 'undefined' && NET && NET.mode === 'host') netSendTable({ t: 'speak', text: String(text) });
+  if (typeof NET !== 'undefined' && NET && NET.mode === 'host') netSendTable({ t: 'speak', text: String(text), pi: (typeof pi === 'number' ? pi : null) });
+  showCutin(String(text), pi);
   if (!S.voice) return;
   try {
     if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return;
@@ -3029,6 +3103,10 @@ function renderAll() {
     // 並べボードは右カラム上部に表示する (bd指示 2026-11-15: ログの上、縦4列)
     if (S.variant === 'narabe' && G.narabeBoard) { npEl.innerHTML = narabeBoardHTML(); npEl.classList.remove('hidden'); }
     else { npEl.innerHTML = ''; npEl.classList.add('hidden'); }
+  }
+  for (var csi = 0; csi < 4; csi++) {
+    var csEl = document.querySelector('.cscore.cs-' + csi);
+    if (csEl) csEl.textContent = G.players[csi] ? G.players[csi].score.toLocaleString() : '';
   }
   $('variant-info').textContent = ({ standard: L('通常麻雀'), allmighty: L('オールマイティ麻雀（金色★=万能牌、1枚-1翻）'), survival: L('サバイバル麻雀（テンパイ宣言必須・点数は減る一方）'), roleplay: L('ロールプレイ麻雀（字牌を捨てて特技取得）'), fiftyone: L('51麻雀（中央の牌（人数分）と手牌を交換しながら進める）'), sashi: L('二人麻雀（対面と2人対戦・上がり形2つで点数移動）'), exchange: L('交換麻雀（全員同時にパス＆捨て牌・ダブルロンあり）'), fourdraw: L('4枚ヅモ麻雀（4枚ドラフト＆回し打ち）'), group: L('タッグ麻雀（対面とペア・捨て牌の種類で次の番が決まる）'), poverty: L('大貧民／大富豪麻雀（役職と交換・8切り・革命・縛り）'), uno: L('UNO麻雀（ツモか捨てるのどちらか・色か数字を合わせる）'), chain: L('チェイン麻雀（相方と交換・チェインで翻数加算）'), bridge: L('ブリッジ麻雀（ドラフト4枚＋トリックテイキング）'), narabe: L('並べ麻雀（中央ボード＋5枚ごとの手牌オープン）'), napoleon: L('ナポレオン麻雀（ビットで決まる主役＋副官）'), doubt: L('ダウト麻雀（嘘の鳴き・嘘リーチ・嘘ロンとダウト）'), gdoubt: L('ダウトタッグ麻雀（タッグ×ダウト）') })[S.variant] || '';
   if (S.variant === 'fourdraw' && isSanma()) $('variant-info').textContent = L('3枚ヅモ麻雀（3枚ドラフト&回し打ち）'); // サンマはドラフトが3枚 (bd指示 2026-11-22)
@@ -3615,7 +3693,7 @@ function unflipKanDora() {
   log(L('槓ドラを閉じた'));
 }
 async function executeKan(pi, k) {
-  speakCall('カン');
+  speakCall('カン', pi);
   var p = G.players[pi];
   if (k.kind === 'ankan') {
     var tiles = [], rest = [];
@@ -3845,7 +3923,7 @@ p.firstDiscardDone = true;
 G.totalDiscards++;
 G.lastDiscard = drec;
 playTileSound();
-if (isRiichiDiscard) speakCall(p.doubleRiichi ? 'ダブルリーチ' : 'リーチ');
+if (isRiichiDiscard) speakCall(p.doubleRiichi ? 'ダブルリーチ' : 'リーチ', pi);
 if (p.riichi &&!isRiichiDiscard) p.ippatsu = false;
 G.drawnTileId = null; G.keySel = null;
 renderAll();
@@ -4173,7 +4251,7 @@ async function settleSimultaneous(wins) {
       log(p.name + L(' ロン上がり ') + hanText(w.ev) + w.ev.fu + L('符 ') + pay2 + L('点'));
       html += winDetailHTML(p, w.ev, p.name + L(' ロン上がり'), { kind: 'ron', tile: w.tile, fromName: d.name }) + '<p>' + d.name + L(' から ') + pay2 + L('点</p>');
     }
-    speakCall(w.kind === 'tsumo' ? 'ツモ' : 'ロン');
+    speakCall(w.kind === 'tsumo' ? 'ツモ' : 'ロン', w.pi);
   });
   var sorted = wins.slice().sort(function (a, b) { return ((a.pi - G.dealer + NP()) % NP()) - ((b.pi - G.dealer + NP()) % NP()); });
   if (G.kyotaku) {
@@ -4728,7 +4806,7 @@ function doubtPlusOneDora(ev, pi, isTsumo, kind) {
 /* ---------- ダウト (鳴きへの疑い) ---------- */
 async function doubtResolveMeld(doubterPi, ownerPi, meld, immediate) {
   // クリックによる即時解決とループ側の処理が同時に走らないよう直列化する
-  speakCall('ダウト');
+  speakCall('ダウト', doubterPi);
   while (G.doubtBusy) await sleep(60);
   G.doubtBusy = true;
   try { return await doubtResolveMeldBody(doubterPi, ownerPi, meld, immediate); }
@@ -4923,7 +5001,7 @@ async function doubtExecuteKakan(pi, meldIndex, tileObj) {
   var p = G.players[pi];
   var meld = p.melds[meldIndex];
   if (!meld || meld.kind !== 'tri') return 'busted';
-  speakCall('カン');
+  speakCall('カン', pi);
   var ti = p.hand.indexOf(tileObj);
   if (ti < 0) return 'busted';
   p.hand.splice(ti, 1);
@@ -5154,7 +5232,7 @@ async function doubtExecuteClaim(ci, fromPi, tile, kind, seqBase, opts) {
   var p = G.players[ci];
   var actual = (opts && opts.actual) || await doubtPickClaimTiles(ci, tile, kind, seqBase);
   if (!actual) return null;
-  speakCall(kind === 'pon' ? 'ポン' : kind === 'kan' ? 'カン' : 'チー');
+  speakCall(kind === 'pon' ? 'ポン' : kind === 'kan' ? 'カン' : 'チー', ci);
   var from = G.players[fromPi];
   var drec = from.discards[from.discards.length - 1];
   var calledRiichi = false;
@@ -5340,7 +5418,7 @@ async function doubtSettleRon(qi, pi, tile, trueEv, fakeEv, doubtIt, houtei) {
     var pay = adjustPayment(discarder, q, ev.score.total + G.honba * 300);
     discarder.score -= pay; q.score += pay;
     if (G.kyotaku) { q.score += G.kyotaku * 1000; G.kyotaku = 0; }
-    speakCall('ロン');
+    speakCall('ロン', qi);
     log(q.name + L(' ロン上がり ') + hanText(ev) + ' ' + pay + L('点') + (note ? '（' + note + '）' : ''));
     var html = winDetailHTML(q, ev, q.name + L(' ロン上がり'), { kind: 'ron', tile: tile, fromName: discarder.name }) +
       '<p>' + discarder.name + L(' から ') + pay + L('点</p>') + (note ? '<p>（' + note + '）</p>' : '') + (extraHtml || '');
@@ -5509,7 +5587,7 @@ async function doubtRonPhase(pi, tile, houtei) {
     } else {
       doubtIt = Math.random() < Math.min(0.6, 0.25 + q.melds.filter(function (m) { return m.hidden || m.kakanHidden; }).length * 0.1);
     }
-    if (doubtIt) speakCall('ダウト');
+    if (doubtIt) speakCall('ダウト', pi);
     var settled = await doubtSettleRon(qi, pi, tile, trueEv, fakeEv, doubtIt, houtei);
     if (settled) return 'handEnd';
   }
@@ -5556,7 +5634,7 @@ async function doubtMaybeStack(pi) {
     p.score -= 1000; G.kyotaku += 1; p.riichiStacks = (p.riichiStacks || 0) + 1; p.stackMarkTurn = true;
     p.lastStackOwnTurn = p.ownTurns;
     log(p.name + L(' は重ねリーチ（現在 ') + (1 + p.riichiStacks) + L(' 重・+1翻）'));
-    speakCall('リーチ');
+    speakCall('リーチ', pi);
     doubtTobiCheck();
     renderAll();
   }
@@ -6132,7 +6210,7 @@ async function narabeDoPlace(pi, act) {
       p.ippatsu = true;
       p.score -= 1000; G.kyotaku++;
       log(p.name + (p.openRiichi ? L(' オープン立直！') : (p.doubleRiichi ? L(' ダブル立直！') : L(' 立直！'))) + L('（場に並べて宣言）'));
-      speakCall(p.doubleRiichi ? 'ダブルリーチ' : 'リーチ');
+      speakCall(p.doubleRiichi ? 'ダブルリーチ' : 'リーチ', pi);
     }
     narabeRemove(p, tile);
     // 並べた牌は自分のフリテンに数えない (bd裁定 2026-11-23)。ただし鳴かれた場合は
@@ -6887,7 +6965,7 @@ async function chainFinish(wins, sourceWin, opts) {
   await finishHand({ winner: wins[0].pi, multiWinners: wins.map(function (w) { return w.pi; }), ev: wins[0].ev, html: htmlParts.join('<hr>'), ryukyoku: opts.ryukyoku ? { dealerTenpai: !!opts.dealerTenpai } : null });
 }
 async function chainHandleWin(win) {
-  speakCall(win.type === 'tsumo' ? 'ツモ' : 'ロン');
+  speakCall(win.type === 'tsumo' ? 'ツモ' : 'ロン', win.pi);
   if (S.chainMode === 'improved') { await chainHandleWinImproved(win); return; }
   var pi = win.pi, p = G.players[pi], partnerPi = chainPartner(pi);
   G.chainPending = G.chainPending || {};
@@ -7358,7 +7436,7 @@ async function unoDoDiscard(pi, tiles, declareRiichi) {
       var a = await modalChoice(L('<h3>手牌が1枚になりました</h3>'), [{ label: L('UNOを宣言する'), value: 'y' }, { label: L('宣言しない'), value: 'n' }]);
       p.unoDeclared = a === 'y';
     } else p.unoDeclared = true;
-    if (p.unoDeclared) { log(p.name + ' 「UNO！」'); speakCall('UNO'); }
+    if (p.unoDeclared) { log(p.name + ' 「UNO！」'); speakCall('UNO', pi); }
   } else if (p.hand.length > 1) p.unoDeclared = false;
   var winners = await unoResolveRons(pi, tiles);
   if (winners) return 'win';
@@ -7708,7 +7786,7 @@ function groupPinBonus(p, winTileType, isTsumo) {
 function declareRiichi51(pi) {
   var p = G.players[pi];
   p.riichi = true; p.score -= 1000; G.kyotaku++;
-  speakCall('リーチ');
+  speakCall('リーチ', pi);
   log(p.name + L(' リーチ（51: -1翻）'));
   renderAll();
 }
@@ -8417,7 +8495,7 @@ async function sashiDeclareWin(pi, usedCounts, opts) {
   p.menzen = p.melds.every(function (m) { return !m.open; });
   p.winGroups.push({ tiles: usedTiles, melds: meldsUsed, ev: ev, tsumo: !!opts.tsumo, fromPi: opts.fromPi });
   if (p.riichi) { p.riichi = false; p.ippatsu = false; log(p.name + L(' のリーチはこの組で確定した（次の組は自由に切れる）')); }
-  speakCall(opts.tsumo ? 'ツモ' : 'ロン');
+  speakCall(opts.tsumo ? 'ツモ' : 'ロン', pi);
   log(p.name + ' ' + p.winGroups.length + L('組目の上がり！ ') + hanText(ev) + ev.fu + L('符'));
   if (p.winGroups.length >= 2) { await settleSashi(pi); return 'settled'; }
   p.sashiRefill = p.hand.length <= 14;
@@ -8760,7 +8838,7 @@ if ((sh < before || (valuable && sh <= before)) && sh < bestSh) { best = opt; be
 return best;
 }
 async function executeWildCall(ci, fromPi, tile, opt) {
-if (opt && opt.callKind) speakCall(opt.callKind === 'pon' ? 'ポン' : opt.callKind === 'chi' ? 'チー' : 'カン'); // 選択肢の種別は callKind (従来 opt.kind を見ていて万能鳴きが常に無音だった, bd報告 2026-12-03)
+if (opt && opt.callKind) speakCall(opt.callKind === 'pon' ? 'ポン' : opt.callKind === 'chi' ? 'チー' : 'カン', ci); // 選択肢の種別は callKind (従来 opt.kind を見ていて万能鳴きが常に無音だった, bd報告 2026-12-03)
 var p = G.players[ci], from = G.players[fromPi];
 var drec = from.discards[from.discards.length - 1];
 if (drec && drec.tile.id === tile.id) { from.discards.pop(); drec.called = true; }
@@ -8851,7 +8929,7 @@ if (have[a] && have[b] && MJ.SUIT(a) === MJ.SUIT(t) && MJ.SUIT(b) === MJ.SUIT(t)
 return out.filter(function (sb) { return !chiStrands(p, t, sb); });
 }
 async function executeCall(ci, fromPi, tile, kind, seqBase) {
-speakCall(kind === 'pon' ? 'ポン' : kind === 'kan' ? 'カン' : 'チー');
+speakCall(kind === 'pon' ? 'ポン' : kind === 'kan' ? 'カン' : 'チー', ci);
 if (S.variant === 'group') G.players.forEach(function (q) { q.ippatsu = false; });
 var p = G.players[ci], from = G.players[fromPi];
 var drec = from.discards[from.discards.length - 1];
@@ -9005,7 +9083,7 @@ function paymentAdjustNote(payer, base, pay) {
 async function doWinTsumo(pi, ev, special) {
   if (S.variant === 'chain') { await chainHandleWin({ pi: pi, ev: ev, type: 'tsumo', discarder: null, tile: null }); return; }
   if (S.variant === 'poverty') G.nextPoverty = { kind: 'tsumo', tycoon: pi };
-  speakCall('ツモ');
+  speakCall('ツモ', pi);
   var p = G.players[pi];
   var details = '';
   var dispTotal = ev.score.total;
@@ -9048,7 +9126,7 @@ async function doWinRon(winners, discarderIdx, tile) {
     return;
   }
   if (S.variant === 'poverty' && winners.length) G.nextPoverty = { kind: 'ron', tycoon: winners[0].pi, pauper: discarderIdx };
-  speakCall('ロン');
+  speakCall('ロン', winners.length ? winners[0].pi : undefined);
   var discarder = G.players[discarderIdx];
   var html = '';
   winners.sort(function (a, b) { return ((a.pi - discarderIdx + NP()) % NP()) - ((b.pi - discarderIdx + NP()) % NP()); });
@@ -9508,7 +9586,7 @@ function bindSettings() {
   var map = [['aka', 'set-aka'], ['ura', 'set-ura'], ['kandora', 'set-kandora'], ['ippatsu', 'set-ippatsu'], ['kuitan', 'set-kuitan'],
     ['kiriage', 'set-kiriage'], ['pinfu30', 'set-pinfu30'], ['kazoe', 'set-kazoe'], ['doubleYakuman', 'set-doubleyakuman'],
     ['atamahane', 'set-atamahane'], ['tobi', 'set-tobi'], ['nagashi', 'set-nagashi'], ['openRiichi', 'set-openriichi'],
-    ['daisharin', 'set-daisharin'], ['renkou', 'set-renkou'], ['sound', 'set-sound'], ['voice', 'set-voice'], ['showTsumogiri', 'set-tsumogiri'],
+    ['daisharin', 'set-daisharin'], ['renkou', 'set-renkou'], ['sound', 'set-sound'], ['voice', 'set-voice'], ['showTsumogiri', 'set-tsumogiri'], ['cutin', 'set-cutin'],
     ['doubtExtraRon', 'set-doubtextraron'], ['doubtExtraWareme', 'set-doubtextrawareme'],
     ['nishiiri', 'set-nishiiri'], ['agariyame', 'set-agariyame']];
   document.querySelectorAll('input[name="variant"]').forEach(function (el) {
@@ -10783,7 +10861,7 @@ function netGuestOnTableMsg(m) {
     return;
   }
   if (m.t === 'prompt') { netGuestOnPrompt(m); return; }
-  if (m.t === 'speak') { speakCall(m.text); return; }
+  if (m.t === 'speak') { speakCall(m.text, (typeof m.pi === 'number' ? m.pi : undefined)); return; }
   if (m.t === 'hostLeft') {
     NET.hostGone = true;
     netResumeClear();
