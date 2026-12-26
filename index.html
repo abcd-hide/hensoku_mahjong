@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>変則麻雀 [build 2026-12-26-178]</title>
+<title>変則麻雀 [build 2026-12-26-179]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; background: #0d2f1d; color: #f2f2e8; }
@@ -386,6 +386,13 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
 #table { font-size: min(18px, calc((100vw - 215px) / 90), calc((100dvh - 70px) / 90)); }
 .cside.cs-1 { left: calc(100% + 1.3em); }
 .cside.cs-3 { left: -1.3em; }
+/* build179: 卓・牌は以前の大きさ、左右席は枠の中 */
+#table { width: min(1400px, calc(100vw - 310px), calc(100dvh - 128px));
+  font-size: min(14px, calc((100vw - 310px) / 100), calc((100dvh - 128px) / 100)); }
+#side-col { min-width: 170px; }
+.cside.cs-1 { left: auto; right: .2em; top: 50%; transform: translateY(-50%) rotate(-90deg); }
+.cside.cs-3 { left: .2em; top: 50%; transform: translateY(-50%) rotate(90deg); }
+#wall-info, #variant-info { max-width: 62%; }
 
 </style>
 </head>
@@ -404,7 +411,7 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
     <button id="btn-newmatch">CPU戦開始</button>
   </div>
 </header>
-<div id="credit-line"><span class="build">build 2026-12-26-178</span> <label id="lang-label">言語 <select id="set-lang"><option value="ja">日本語</option><option value="en">English</option></select></label> 収録ルール（4枚ヅモを除く）考案： ひで ほか</div>
+<div id="credit-line"><span class="build">build 2026-12-26-179</span> <label id="lang-label">言語 <select id="set-lang"><option value="ja">日本語</option><option value="en">English</option></select></label> 収録ルール（4枚ヅモを除く）考案： ひで ほか</div>
 
 <section id="settings-panel">
   <h2>対戦設定</h2>
