@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>変則麻雀 [build 2026-12-26-183]</title>
+<title>変則麻雀 [build 2026-12-26-184]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; background: #0d2f1d; color: #f2f2e8; }
@@ -410,6 +410,16 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
 .cside.cs-3 { transform: translateY(-50%) rotate(90deg) translateY(2.5em); }
 .cside.cs-1 { transform: translateY(-50%) rotate(-90deg) translateY(5.0em); }
 .cside.cs-3 { transform: translateY(-50%) rotate(90deg) translateY(4.9em); }
+/* build184: 手番の光は名前行だけ、チップは枠内 */
+.cside.active { background: none; box-shadow: none; }
+.cside.active .crow { background: linear-gradient(180deg,#ffe9a8,#e8c65a); color:#4a3200; border-radius:.35em; padding:.05em .5em; box-shadow:0 0 1.2em rgba(255,215,110,.85); }
+.cside.cs-1, .cside.cs-3 { flex-direction: column-reverse; justify-content: flex-end; }
+.cside.cs-1 { transform: translateY(-50%) rotate(-90deg) translateY(3.8em); }
+.cside.cs-3 { transform: translateY(-50%) rotate(90deg) translateY(3.7em); }
+.cside.cs-1 { transform: translateY(-50%) rotate(-90deg) translateY(4.65em); }
+
+.cside.cs-1 { transform: translateX(var(--sx,0px)) translateY(-50%) rotate(-90deg) translateY(4.65em); }
+.cside.cs-3 { transform: translateX(var(--sx,0px)) translateY(-50%) rotate(90deg) translateY(3.7em); }
 
 </style>
 </head>
@@ -428,7 +438,7 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
     <button id="btn-newmatch">CPU戦開始</button>
   </div>
 </header>
-<div id="credit-line"><span class="build">build 2026-12-26-183</span> <label id="lang-label">言語 <select id="set-lang"><option value="ja">日本語</option><option value="en">English</option></select></label> 収録ルール（4枚ヅモを除く）考案： ひで ほか</div>
+<div id="credit-line"><span class="build">build 2026-12-26-184</span> <label id="lang-label">言語 <select id="set-lang"><option value="ja">日本語</option><option value="en">English</option></select></label> 収録ルール（4枚ヅモを除く）考案： ひで ほか</div>
 
 <section id="settings-panel">
   <h2>対戦設定</h2>
@@ -3176,6 +3186,19 @@ function log(msg) {
   while (el.children.length > 80) el.removeChild(el.lastChild);
   G.lastLog = msg;
 }
+function positionSideSeats() {
+  var box = $('center-box'); if (!box) return;
+  var br = box.getBoundingClientRect(); if (!br.width) return;
+  [1, 3].forEach(function (pi) {
+    var el = document.querySelector('.cside.cs-' + pi);
+    if (!el) return;
+    el.style.setProperty('--sx', '0px');
+    var crow = el.querySelector('.crow'); if (!crow) return;
+    var cr = crow.getBoundingClientRect();
+    var dx = pi === 1 ? (br.right - 6 - cr.right) : (br.left + 6 - cr.left);
+    el.style.setProperty('--sx', dx + 'px');
+  });
+}
 function renderAll() {
   if (!G) return;
   $('board-wrap').classList.remove('hidden');
@@ -3261,6 +3284,7 @@ function renderAll() {
     var csx = document.querySelector('.cside.cs-' + csi2);
     if (csx) { csx.innerHTML = ''; csx.className = 'cside cs-' + csi2; }
   }
+  positionSideSeats();
   var hp = G.players[0];
   $('human-hand').innerHTML = hp.hand.map(function (t, idx) {
     var wrapCls = 'tile-wrap';
