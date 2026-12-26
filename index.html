@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>変則麻雀 [build 2026-12-26-167]</title>
+<title>変則麻雀 [build 2026-12-26-168]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; background: #0d2f1d; color: #f2f2e8; }
@@ -315,6 +315,29 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
   100% { opacity: 0; scale: 1.04; }
 }
 
+/* ---------- build168: 厚み画面下向き + 中央パネル名前/手番 + バー廃止 ---------- */
+#center-box { width: 34%; height: 34%; left: 33%; top: 33%; }
+.cscore { display: none; }
+.cside { position: absolute; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .2em .45em; max-width: 92%; text-align: center;
+  padding: .12em .6em; border-radius: .5em; font-size: 1.25em; color: #f2f2e8; }
+.cside .cname { font-weight: bold; }
+.cside .cscore-num { font-weight: bold; color: #ffd76a; }
+.cside .flags span { font-size: .8em; }
+.cside.active { background: linear-gradient(180deg, #ffd76a, #e8b23a); color: #222; box-shadow: 0 0 16px rgba(255,215,106,.85); }
+.cside.active .cscore-num { color: #7a2d00; }
+.cside.team-a { box-shadow: inset 0 0 0 2px #4da3ff; }
+.cside.team-b { box-shadow: inset 0 0 0 2px #ff7a59; }
+.cside.cs-0 { bottom: .2em; left: 50%; transform: translateX(-50%); }
+.cside.cs-2 { top: .2em; left: 50%; transform: translateX(-50%) rotate(180deg); }
+.cside.cs-1 { right: .2em; top: 50%; transform: translateY(-50%) rotate(-90deg); }
+.cside.cs-3 { left: .2em; top: 50%; transform: translateY(-50%) rotate(90deg); }
+/* 牌の厚み: どの席でも画面の下側に見えるよう席ごとに影の向きを変える */
+.seat.pos-0 .tile, #human-hand .tile { box-shadow: inset 0 0 0 1px rgba(120,90,40,.35), 0 .22em 0 #d8c49a, 0 .3em 0 #b39b6d, 0 .48em .45em rgba(0,0,0,.55); }
+.seat.pos-2 .tile { box-shadow: inset 0 0 0 1px rgba(120,90,40,.35), 0 -.22em 0 #d8c49a, 0 -.3em 0 #b39b6d, 0 -.48em .45em rgba(0,0,0,.55); }
+.seat.pos-3 .tile { box-shadow: inset 0 0 0 1px rgba(120,90,40,.35), .22em 0 0 #d8c49a, .3em 0 0 #b39b6d, .48em 0 .45em rgba(0,0,0,.55); }
+.seat.pos-1 .tile { box-shadow: inset 0 0 0 1px rgba(120,90,40,.35), -.22em 0 0 #d8c49a, -.3em 0 0 #b39b6d, -.48em 0 .45em rgba(0,0,0,.55); }
+.tile.back img { filter: hue-rotate(205deg) saturate(.75) brightness(.82); }
+
 </style>
 </head>
 <body>
@@ -332,7 +355,7 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
     <button id="btn-newmatch">CPU戦開始</button>
   </div>
 </header>
-<div id="credit-line"><span class="build">build 2026-12-26-167</span> <label id="lang-label">言語 <select id="set-lang"><option value="ja">日本語</option><option value="en">English</option></select></label> 収録ルール（4枚ヅモを除く）考案： ひで ほか</div>
+<div id="credit-line"><span class="build">build 2026-12-26-168</span> <label id="lang-label">言語 <select id="set-lang"><option value="ja">日本語</option><option value="en">English</option></select></label> 収録ルール（4枚ヅモを除く）考案： ひで ほか</div>
 
 <section id="settings-panel">
   <h2>対戦設定</h2>
@@ -549,7 +572,7 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
       <div id="wall-info"></div>
       <div id="dora-info"><span id="dora-label">ドラ表示</span><span id="dora-tiles"></span></div>
       <div id="variant-info"></div>
-      <span class="cscore cs-0"></span><span class="cscore cs-1"></span><span class="cscore cs-2"></span><span class="cscore cs-3"></span>
+      <div class="cside cs-0"></div><div class="cside cs-1"></div><div class="cside cs-2"></div><div class="cside cs-3"></div>
       <div id="center51"></div>
     </div>
     <div id="seats"></div>
@@ -3104,10 +3127,6 @@ function renderAll() {
     if (S.variant === 'narabe' && G.narabeBoard) { npEl.innerHTML = narabeBoardHTML(); npEl.classList.remove('hidden'); }
     else { npEl.innerHTML = ''; npEl.classList.add('hidden'); }
   }
-  for (var csi = 0; csi < 4; csi++) {
-    var csEl = document.querySelector('.cscore.cs-' + csi);
-    if (csEl) csEl.textContent = G.players[csi] ? G.players[csi].score.toLocaleString() : '';
-  }
   $('variant-info').textContent = ({ standard: L('通常麻雀'), allmighty: L('オールマイティ麻雀（金色★=万能牌、1枚-1翻）'), survival: L('サバイバル麻雀（テンパイ宣言必須・点数は減る一方）'), roleplay: L('ロールプレイ麻雀（字牌を捨てて特技取得）'), fiftyone: L('51麻雀（中央の牌（人数分）と手牌を交換しながら進める）'), sashi: L('二人麻雀（対面と2人対戦・上がり形2つで点数移動）'), exchange: L('交換麻雀（全員同時にパス＆捨て牌・ダブルロンあり）'), fourdraw: L('4枚ヅモ麻雀（4枚ドラフト＆回し打ち）'), group: L('タッグ麻雀（対面とペア・捨て牌の種類で次の番が決まる）'), poverty: L('大貧民／大富豪麻雀（役職と交換・8切り・革命・縛り）'), uno: L('UNO麻雀（ツモか捨てるのどちらか・色か数字を合わせる）'), chain: L('チェイン麻雀（相方と交換・チェインで翻数加算）'), bridge: L('ブリッジ麻雀（ドラフト4枚＋トリックテイキング）'), narabe: L('並べ麻雀（中央ボード＋5枚ごとの手牌オープン）'), napoleon: L('ナポレオン麻雀（ビットで決まる主役＋副官）'), doubt: L('ダウト麻雀（嘘の鳴き・嘘リーチ・嘘ロンとダウト）'), gdoubt: L('ダウトタッグ麻雀（タッグ×ダウト）') })[S.variant] || '';
   if (S.variant === 'fourdraw' && isSanma()) $('variant-info').textContent = L('3枚ヅモ麻雀（3枚ドラフト&回し打ち）'); // サンマはドラフトが3枚 (bd指示 2026-11-22)
   var seatsEl = $('seats'); seatsEl.innerHTML = '';
@@ -3153,10 +3172,21 @@ function renderAll() {
       handRow = '<div class="shand' + (S.variant === 'sashi' ? ' wrap' : '') + '">' + handHtml + '</div><div class="melds">' + meldsHtml + kitaHtml + '</div>';
     }
     div.innerHTML = '<div class="' + pondCls + '">' + pond + '</div>' +
-      '<div class="sinfo"><span class="pname">' + windName + ' ' + p.name + (pi === G.dealer ? L(' ・親') : '') + '</span>' +
-      '<span class="pscore">' + p.score + L('点</span><span class="flags">') + flags + '</span></div>' +
       '<div class="srow">' + handRow + '</div>';
     seatsEl.appendChild(div);
+    // 名前・点数・手番・旗は中央パネルの各辺へ (バー廃止, bd指示 2026-12-26)
+    var csEl = document.querySelector('.cside.cs-' + pi);
+    if (csEl) {
+      csEl.className = 'cside cs-' + pi + (G.current === pi && !G.over ? ' active' : '') +
+        ((S.variant === 'group' || S.variant === 'chain' || S.variant === 'gdoubt') ? (pi % 2 === 0 ? ' team-a' : ' team-b') : '');
+      csEl.innerHTML = '<span class="cname">' + windName + ' ' + p.name + (pi === G.dealer ? L(' ・親') : '') + '</span>' +
+        '<span class="cscore-num">' + p.score.toLocaleString() + '</span>' +
+        (flags ? '<span class="flags">' + flags + '</span>' : '');
+    }
+  }
+  for (var csi2 = G.players.length; csi2 < 4; csi2++) {
+    var csx = document.querySelector('.cside.cs-' + csi2);
+    if (csx) { csx.innerHTML = ''; csx.className = 'cside cs-' + csi2; }
   }
   var hp = G.players[0];
   $('human-hand').innerHTML = hp.hand.map(function (t, idx) {
