@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>変則麻雀 [build 2026-12-27-207]</title>
+<title>変則麻雀 [build 2026-12-27-208]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; background: #0d2f1d; color: #f2f2e8; }
@@ -553,6 +553,10 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
 .seat.pos-1 .tile.rot::before, .seat.pos-1 .tile.riichi-d::before { top: 1%; bottom: 1%; right: 12%; left: -18.75%; width: auto; height: auto; }
 .seat .tile.rot::after, .seat .tile.riichi-d::after { display: none; }
 
+/* build208: 選べない牌もopacityを使わない */
+#human-hand .tile-wrap.disabled .tile { opacity: 1; background-color: #c9ced6; background-blend-mode: multiply; }
+#human-hand .tile-wrap.disabled .tile img { filter: brightness(.8) saturate(1.12) contrast(1.05); }
+
 </style>
 </head>
 <body>
@@ -570,7 +574,7 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
     <button id="btn-newmatch">CPU戦開始</button>
   </div>
 </header>
-<div id="credit-line"><span class="build">build 2026-12-27-207</span> <label id="lang-label">言語 <select id="set-lang"><option value="ja">日本語</option><option value="en">English</option></select></label> 収録ルール（4枚ヅモを除く）考案： ひで ほか</div>
+<div id="credit-line"><span class="build">build 2026-12-27-208</span> <label id="lang-label">言語 <select id="set-lang"><option value="ja">日本語</option><option value="en">English</option></select></label> 収録ルール（4枚ヅモを除く）考案： ひで ほか</div>
 
 <section id="settings-panel">
   <h2>対戦設定</h2>
