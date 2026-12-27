@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>変則麻雀 [build 2026-12-27-205]</title>
+<title>変則麻雀 [build 2026-12-27-206]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; background: #0d2f1d; color: #f2f2e8; }
@@ -559,7 +559,7 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
     <button id="btn-newmatch">CPU戦開始</button>
   </div>
 </header>
-<div id="credit-line"><span class="build">build 2026-12-27-205</span> <label id="lang-label">言語 <select id="set-lang"><option value="ja">日本語</option><option value="en">English</option></select></label> 収録ルール（4枚ヅモを除く）考案： ひで ほか</div>
+<div id="credit-line"><span class="build">build 2026-12-27-206</span> <label id="lang-label">言語 <select id="set-lang"><option value="ja">日本語</option><option value="en">English</option></select></label> 収録ルール（4枚ヅモを除く）考案： ひで ほか</div>
 
 <section id="settings-panel">
   <h2>対戦設定</h2>
@@ -3001,7 +3001,7 @@ function doraTypesNow(extraForPlayer) {
   var inds = G.doraIndicators.filter(function (ind) { return ind.t >= 0; }); // 花牌の表示牌はドラを生まない
   var types = inds.map(function (ind) { return MJ.nextTileForDora(ind.t, sm); });
   if (extraForPlayer && hasAbility(extraForPlayer, 'dorabaku')) {
-    inds.forEach(function (ind) { types.push(MJ.nextTileForDora(MJ.nextTileForDora(ind.t, sm), sm)); });
+    if (inds.length) types.push(MJ.nextTileForDora(MJ.nextTileForDora(inds[0].t, sm), sm));
   }
   return types;
 }
@@ -3011,7 +3011,7 @@ function uraTypesNow(extraForPlayer) {
   var inds2 = G.uraIndicators.filter(function (ind) { return ind.t >= 0; });
   var types = inds2.map(function (ind) { return MJ.nextTileForDora(ind.t, sm); });
   if (extraForPlayer && hasAbility(extraForPlayer, 'dorabaku')) {
-    inds2.forEach(function (ind) { types.push(MJ.nextTileForDora(MJ.nextTileForDora(ind.t, sm), sm)); });
+    if (inds2.length) types.push(MJ.nextTileForDora(MJ.nextTileForDora(inds2[0].t, sm), sm));
   }
   return types;
 }
