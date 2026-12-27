@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>変則麻雀 [build 2026-12-27-190]</title>
+<title>変則麻雀 [build 2026-12-27-191]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; background: #0d2f1d; color: #f2f2e8; }
@@ -462,6 +462,10 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
   background: linear-gradient(90deg,#f2eee2,#cfc9b8 55%,#9d9684); }
 .tile.rot::after, .tile.riichi-d::after { left: auto; right: -18.75%; top: 1%; bottom: 1%; }
 
+/* build191: 鳴き牌の厚みが隣に漏れないよう間隔確保 */
+.meld { gap: .45em; padding: .35em .45em; }
+.tile.rot { margin: 0 .3em; }
+
 </style>
 </head>
 <body>
@@ -479,7 +483,7 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
     <button id="btn-newmatch">CPU戦開始</button>
   </div>
 </header>
-<div id="credit-line"><span class="build">build 2026-12-27-190</span> <label id="lang-label">言語 <select id="set-lang"><option value="ja">日本語</option><option value="en">English</option></select></label> 収録ルール（4枚ヅモを除く）考案： ひで ほか</div>
+<div id="credit-line"><span class="build">build 2026-12-27-191</span> <label id="lang-label">言語 <select id="set-lang"><option value="ja">日本語</option><option value="en">English</option></select></label> 収録ルール（4枚ヅモを除く）考案： ひで ほか</div>
 
 <section id="settings-panel">
   <h2>対戦設定</h2>
