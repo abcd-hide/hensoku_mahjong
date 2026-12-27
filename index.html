@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>変則麻雀 [build 2026-12-27-203]</title>
+<title>変則麻雀 [build 2026-12-27-204]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; background: #0d2f1d; color: #f2f2e8; }
@@ -555,7 +555,7 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
     <button id="btn-newmatch">CPU戦開始</button>
   </div>
 </header>
-<div id="credit-line"><span class="build">build 2026-12-27-203</span> <label id="lang-label">言語 <select id="set-lang"><option value="ja">日本語</option><option value="en">English</option></select></label> 収録ルール（4枚ヅモを除く）考案： ひで ほか</div>
+<div id="credit-line"><span class="build">build 2026-12-27-204</span> <label id="lang-label">言語 <select id="set-lang"><option value="ja">日本語</option><option value="en">English</option></select></label> 収録ルール（4枚ヅモを除く）考案： ひで ほか</div>
 
 <section id="settings-panel">
   <h2>対戦設定</h2>
@@ -9393,8 +9393,8 @@ async function doWinTsumo(pi, ev, special) {
       var basePay = (pi === G.dealer || qi === G.dealer) ? (ev.score.dealerPay || ev.score.all) : ev.score.childPay;
       if (ev.score.all) basePay = ev.score.all;
       if (hasAbility(q, 'tsumorarenai')) { log(q.name + L(' は特技「ツモられない」で支払いなし')); payNotes.push(q.name + L(' は特技「ツモられない」で支払いなし')); return; }
-      collected += basePay;
       var pay = adjustPayment(q, p, basePay + G.honba * 100);
+      collected += pay;
       var note = paymentAdjustNote(q, basePay + G.honba * 100, pay);
       if (note) payNotes.push(q.name + L(' の支払い') + note);
       q.score -= pay; p.score += pay;
@@ -9431,7 +9431,7 @@ async function doWinRon(winners, discarderIdx, tile) {
       discarder.score -= pay; p.score += pay;
       if (wi === 0 && G.kyotaku) { p.score += G.kyotaku * 1000; G.kyotaku = 0; }
       log(p.name + L(' ロン上がり ') + hanText(ev) + ev.fu + L('符 ') + pay + L('点'));
-      html += winDetailHTML(p, ev, p.name + L(' ロン上がり'), { kind: 'ron', tile: tile, fromName: discarder.name }) + '<p>' + discarder.name + L(' から ') + pay + L('点') + paymentAdjustNote(discarder, ev.score.total + G.honba * 300, pay) + '</p>';
+      html += winDetailHTML(p, ev, p.name + L(' ロン上がり'), { kind: 'ron', tile: tile, fromName: discarder.name }, pay) + '<p>' + discarder.name + L(' から ') + pay + L('点') + paymentAdjustNote(discarder, ev.score.total + G.honba * 300, pay) + '</p>';
       if (S.variant === 'napoleon') html += napoleonRonExtras(w.pi, discarderIdx, ev.score.total);
     }
   }
