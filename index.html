@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>変則麻雀 [build 2026-12-27-199]</title>
+<title>変則麻雀 [build 2026-12-27-200]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; background: #0d2f1d; color: #f2f2e8; }
@@ -508,6 +508,13 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
 .seat.pos-1 .tile.rot::before, .seat.pos-1 .tile.riichi-d::before { left: 1%; right: 1%; top: auto; bottom: -12.5%; width: auto; height: 12.5%; }
 .seat.pos-1 .tile.rot::after, .seat.pos-1 .tile.riichi-d::after { left: 1%; right: 1%; top: auto; bottom: -18.75%; width: auto; height: 18.75%; }
 
+/* build200: 自摸切りは全体を少し暗く、横向き牌の厚みは影のみ */
+.tile.tsumogiri { filter: brightness(.8); box-shadow: none; }
+.tile.tsumogiri img { filter: saturate(1.12) contrast(1.05); }
+.seat .tile.rot::before, .seat .tile.rot::after, .seat .tile.riichi-d::before, .seat .tile.riichi-d::after,
+#modal .tile.rot::before, #modal .tile.rot::after { display: none; }
+.tile.rot, .tile.riichi-d { box-shadow: .35em .3em .6em rgba(0,0,0,.45); }
+
 </style>
 </head>
 <body>
@@ -525,7 +532,7 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
     <button id="btn-newmatch">CPU戦開始</button>
   </div>
 </header>
-<div id="credit-line"><span class="build">build 2026-12-27-199</span> <label id="lang-label">言語 <select id="set-lang"><option value="ja">日本語</option><option value="en">English</option></select></label> 収録ルール（4枚ヅモを除く）考案： ひで ほか</div>
+<div id="credit-line"><span class="build">build 2026-12-27-200</span> <label id="lang-label">言語 <select id="set-lang"><option value="ja">日本語</option><option value="en">English</option></select></label> 収録ルール（4枚ヅモを除く）考案： ひで ほか</div>
 
 <section id="settings-panel">
   <h2>対戦設定</h2>
