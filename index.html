@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>変則麻雀 [build 2026-12-27-212]</title>
+<title>変則麻雀 [build 2026-12-27-213]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; background: #0d2f1d; color: #f2f2e8; }
@@ -568,6 +568,17 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
 #table .tile.rot img, #table .tile.riichi-d img { width: 4.3em; height: 5.73em; object-fit: contain; }
 #table .tile.small.rot img, #table .tile.small.riichi-d img { width: 3.05em; height: 4.07em; }
 
+/* build213: 横牌は元の回転に戻し、厚みは影の帯で画面下へ */
+#table .tile.rot, #table .tile.riichi-d { transform: rotate(90deg); width: 4.3em; height: 5.73em; margin: .55em .75em; }
+#table .tile.small.rot, #table .tile.small.riichi-d { width: 3.05em; height: 4.07em; margin: .4em .55em; }
+#table .tile.rot img, #table .tile.riichi-d img { position: static; width: 100%; height: 100%; transform: none; }
+.seat .tile.rot::before, .seat .tile.riichi-d::before,
+.seat .tile.rot::after, .seat .tile.riichi-d::after { display: none; }
+.seat.pos-0 .tile.rot, .seat.pos-0 .tile.riichi-d { box-shadow: .55em 0 0 #e8e2d2, .8em 0 0 #16294d; }
+.seat.pos-2 .tile.rot, .seat.pos-2 .tile.riichi-d { box-shadow: -.55em 0 0 #e8e2d2, -.8em 0 0 #16294d; }
+.seat.pos-3 .tile.rot, .seat.pos-3 .tile.riichi-d { box-shadow: 0 -.55em 0 #e8e2d2, 0 -.8em 0 #16294d; }
+.seat.pos-1 .tile.rot, .seat.pos-1 .tile.riichi-d { box-shadow: 0 .55em 0 #e8e2d2, 0 .8em 0 #16294d; }
+
 </style>
 </head>
 <body>
@@ -585,7 +596,7 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
     <button id="btn-newmatch">CPU戦開始</button>
   </div>
 </header>
-<div id="credit-line"><span class="build">build 2026-12-27-212</span> <label id="lang-label">言語 <select id="set-lang"><option value="ja">日本語</option><option value="en">English</option></select></label> 収録ルール（4枚ヅモを除く）考案： ひで ほか</div>
+<div id="credit-line"><span class="build">build 2026-12-27-213</span> <label id="lang-label">言語 <select id="set-lang"><option value="ja">日本語</option><option value="en">English</option></select></label> 収録ルール（4枚ヅモを除く）考案： ひで ほか</div>
 
 <section id="settings-panel">
   <h2>対戦設定</h2>
