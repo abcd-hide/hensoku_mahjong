@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>変則麻雀 [build 2026-12-26-185]</title>
+<title>変則麻雀 [build 2026-12-27-186]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; background: #0d2f1d; color: #f2f2e8; }
@@ -440,7 +440,7 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
     <button id="btn-newmatch">CPU戦開始</button>
   </div>
 </header>
-<div id="credit-line"><span class="build">build 2026-12-26-185</span> <label id="lang-label">言語 <select id="set-lang"><option value="ja">日本語</option><option value="en">English</option></select></label> 収録ルール（4枚ヅモを除く）考案： ひで ほか</div>
+<div id="credit-line"><span class="build">build 2026-12-27-186</span> <label id="lang-label">言語 <select id="set-lang"><option value="ja">日本語</option><option value="en">English</option></select></label> 収録ルール（4枚ヅモを除く）考案： ひで ほか</div>
 
 <section id="settings-panel">
   <h2>対戦設定</h2>
@@ -4175,6 +4175,13 @@ if (same >= 3) claimers.push({ pi: cqi, kind: 'kan'});
 else if (same >= 2) claimers.push({ pi: cqi, kind: 'pon'});
 }
 if (S.variant === 'roleplay') {
+for (var hwi = 0; hwi < NP(); hwi++) {
+  if (hwi === pi) continue;
+  var hwq = G.players[hwi];
+  if (hwq.riichi || hwq.isHuman) continue;
+  var hwopts = wildHandCallOptions(hwq, hwi, tile).filter(function (o) { return o.callKind !== 'chi'; });
+  if (hwopts.length && !claimers.some(function (c) { return c.pi === hwi; })) claimers.push({ pi: hwi, kind: 'wild', options: hwopts });
+}
 var ownerIdx = oomaiOwnerIdx(tile, pi);
 if (ownerIdx >= 0) {
 var oq = G.players[ownerIdx];
@@ -4190,11 +4197,18 @@ claimers.sort(function (a, b) { return claimRank(a) - claimRank(b); });
 var humanWildOpts = [], humanWildChiOpts = [], oomaiHumanPassed = false;
 if (S.variant === 'roleplay') {
 var oIdxH = oomaiOwnerIdx(tile, pi);
+var handWildHuman = -1;
+for (var hwh = 0; hwh < NP(); hwh++) { if (hwh !== pi && G.players[hwh].isHuman && hasAbility(G.players[hwh], 'oomai')) handWildHuman = hwh; }
+if (oIdxH < 0) oIdxH = handWildHuman;
 if (oIdxH >= 0 && G.players[oIdxH].isHuman && !G.players[oIdxH].riichi) {
 for (var wi = claimers.length - 1; wi >= 0; wi--) {
 if (claimers[wi].kind === 'wild' && claimers[wi].pi === oIdxH) { humanWildOpts = claimers[wi].options; claimers.splice(wi, 1); }
 }
-if (wildChiEligible(oIdxH, pi)) humanWildChiOpts = wildChiOptions(G.players[oIdxH]); // 万能チーの資格は通常チーと同じ (サンマはどこチー所持者)
+if (oomaiOwnerIdx(tile, pi) === oIdxH && wildChiEligible(oIdxH, pi)) humanWildChiOpts = wildChiOptions(G.players[oIdxH]); // 万能チーの資格は通常チーと同じ (サンマはどこチー所持者)
+wildHandCallOptions(G.players[oIdxH], oIdxH, tile).forEach(function (o) {
+  if (o.callKind === 'chi') { if (wildChiEligible(oIdxH, pi)) humanWildChiOpts.push(o); }
+  else humanWildOpts.push(o);
+});
 if (!claimers.some(function (c) { return c.pi === oIdxH; }) && (humanWildOpts.length || humanWildChiOpts.length)) {
 var oRank = humanWildOpts.some(function (o) { return o.callKind === 'kan'; }) ? 0 : 1;
 var pos = claimers.length;
@@ -4209,7 +4223,7 @@ if (cl.kind === 'wild') {
 var chosen = null;
 if (cp.isHuman && !(cl.pi === 0 && noCallOn())) { // 鳴きなしはローカル席(0)の好みだけに効く (ネット対戦: リモート席には適用しない)
 renderAll();
-var wbtns = cl.options.map(function (o, oi2) { return { label: (o.callKind === 'kan' ? L('カン') : L('ポン')) + L('（万能: ') + L(MJ.TILE_NAMES[tile.t]) + '→' + L(MJ.TILE_NAMES[o.effType]) + '）' + wildOptionLabel(o), value: oi2 }; });
+var wbtns = cl.options.map(function (o, oi2) { return { label: wildCallLabel(o, tile, cl.pi), value: oi2 }; });
 wbtns.push({ label: L('パス'), value: 'pass', cls: 'sub' });
 NET.promptSeat = cl.pi;
 var wans = await waitHuman(wbtns);
@@ -4226,8 +4240,8 @@ renderAll();
 var chiSeqsH = (cl.kind !== 'oomai' && ((!isSanma() && cl.pi === (pi + 1) % NP()) || (isSanma() && S.variant === 'roleplay' && hasAbility(cp, 'dokochi')))) ? chiOptions(cp, tile.t) : [];
 var wildBtnsH = [], wildChiBtnsH = [];
 if (cl.pi === 0 || humanWildOpts.length || humanWildChiOpts.length) {
-humanWildOpts.forEach(function (o, oi4) { wildBtnsH.push({ label: (o.callKind === 'kan' ? L('カン') : L('ポン')) + L('（万能: ') + L(MJ.TILE_NAMES[tile.t]) + '→' + L(MJ.TILE_NAMES[o.effType]) + '）' + wildOptionLabel(o), value: 'wild' + oi4 }); });
-humanWildChiOpts.forEach(function (o, oi5) { wildChiBtnsH.push({ label: L('チー（万能: ') + L(MJ.TILE_NAMES[tile.t]) + '→' + L(MJ.TILE_NAMES[o.effType]) + '）' + wildOptionLabel(o), value: 'wildchi' + oi5 }); });
+humanWildOpts.forEach(function (o, oi4) { wildBtnsH.push({ label: wildCallLabel(o, tile, cl.pi), value: 'wild' + oi4 }); });
+humanWildChiOpts.forEach(function (o, oi5) { wildChiBtnsH.push({ label: wildCallLabel(o, tile, cl.pi), value: 'wildchi' + oi5 }); });
 }
 var hasWildH = wildBtnsH.length > 0 || wildChiBtnsH.length > 0;
 if (chiSeqsH.length || wildBtnsH.length || wildChiBtnsH.length || cl.kind === 'oomai') {
@@ -4318,13 +4332,13 @@ var qpi = chiOrder[chi], qp = G.players[qpi];
 if (qp.isHuman && (humanPassedBoth || (qpi === 0 && noCallOn()))) continue; // 鳴きなしONならチーのみの牌でも自動パス (bd報告 2026-11-29: ポン/カンと重ならないチーだけの時に選択肢が出ていた)
 var seqs = chiOptions(qp, tile.t);
 if (!seqs.length) {
-if (wildChiEligible(qpi, pi) && oomaiOwnerIdx(tile, pi) === qpi && !(qp.isHuman && oomaiHumanPassed)) {
-var wcopts = wildChiOptions(qp);
+if (wildChiEligible(qpi, pi) && !(qp.isHuman && oomaiHumanPassed)) {
+var wcopts = (oomaiOwnerIdx(tile, pi) === qpi ? wildChiOptions(qp) : []).concat(wildHandCallOptions(qp, qpi, tile).filter(function (o) { return o.callKind === 'chi'; }));
 if (wcopts.length) {
 var wchosen = null;
 if (qp.isHuman) {
 renderAll();
-var cbtns = wcopts.map(function (o, oi3) { return { label: L('チー（万能: ') + L(MJ.TILE_NAMES[tile.t]) + '→' + L(MJ.TILE_NAMES[o.effType]) + '）' + wildOptionLabel(o), value: oi3 }; });
+var cbtns = wcopts.map(function (o, oi3) { return { label: wildCallLabel(o, tile, qpi), value: oi3 }; });
 cbtns.push({ label: L('パス'), value: 'pass', cls: 'sub' });
 NET.promptSeat = qpi;
 var cans = await waitHuman(cbtns);
@@ -8916,7 +8930,7 @@ function wildChiEligible(qi2, discarderPi) {
   // サンマは通常チー自体が無いが、特技「どこチー」所持者は誰からでもチーできるので万能チーもそれに合わせる
   // (bd報告 2026-11-22: サンマで どこチー+オーマイ を持っているのに万能チーが出なかった)
   if (isSanma()) return S.variant === 'roleplay' && hasAbility(G.players[qi2], 'dokochi');
-  return qi2 === (discarderPi + 1) % NP();
+  return qi2 === (discarderPi + 1) % NP() || (S.variant === 'roleplay' && hasAbility(G.players[qi2], 'dokochi'));
 }
 function wildPonKanOptions(p, tile) {
 var counts = new Array(34).fill(0);
@@ -8946,6 +8960,38 @@ if (b + 1 <= base + 8) out.push({ callKind: 'chi', meldKind: 'seq', meldTile: a,
 }
 }
 return out;
+}
+
+function wildHandCallOptions(p, pi, tile) {
+  // 手牌の自分の風牌 (万能) を使って通常の捨て牌を鳴く選択肢 (bd報告 2026-12-27:
+  // どこチー+オーマイで3索にポンだけ出てチーが出なかった)
+  var out = [];
+  if (!hasAbility(p, 'oomai')) return out;
+  var wind = seatWindOf(pi);
+  var winds = p.hand.filter(function (t) { return t.t === wind; }).length;
+  if (!winds || tile.t === wind) return out;
+  var same = p.hand.filter(function (t) { return t.t === tile.t; }).length;
+  if (same >= 1 && same + winds >= 3) out.push({ callKind: 'kan', meldKind: 'kan', meldTile: tile.t, effType: tile.t, useTypes: same >= 2 ? [tile.t, tile.t, wind] : [tile.t, wind, wind], wildInHand: true });
+  if (same >= 1) out.push({ callKind: 'pon', meldKind: 'tri', meldTile: tile.t, effType: tile.t, useTypes: [tile.t, wind], wildInHand: true });
+  if (tile.t < 27) {
+    var base0 = MJ.SUIT(tile.t) * 9;
+    [tile.t - 2, tile.t - 1, tile.t].forEach(function (sb) {
+      if (sb < base0 || sb + 2 > base0 + 8) return;
+      var others = [sb, sb + 1, sb + 2].filter(function (x) { return x !== tile.t; });
+      others.forEach(function (real) {
+        var wildEff = others.filter(function (x) { return x !== real; })[0];
+        if (p.hand.some(function (t) { return t.t === real; }) &&
+            !out.some(function (o) { return o.callKind === 'chi' && o.meldTile === sb && o.useTypes[0] === real; }))
+          out.push({ callKind: 'chi', meldKind: 'seq', meldTile: sb, effType: wildEff, useTypes: [real, wind], useEffs: [real, wildEff], wildInHand: true });
+      });
+    });
+  }
+  return out;
+}
+function wildCallLabel(o, tile, pi) {
+  var kind = o.callKind === 'kan' ? L('カン') : o.callKind === 'pon' ? L('ポン') : L('チー');
+  if (o.wildInHand) return kind + L('（万能: ') + L(MJ.TILE_NAMES[seatWindOf(pi)]) + '→' + L(MJ.TILE_NAMES[o.effType]) + '）' + wildOptionLabel(o);
+  return kind + L('（万能: ') + L(MJ.TILE_NAMES[tile.t]) + '→' + L(MJ.TILE_NAMES[o.effType]) + '）' + wildOptionLabel(o);
 }
 function wildOptionLabel(o) {
 if (o.meldKind === 'seq') return L(MJ.TILE_NAMES[o.meldTile]) + L(MJ.TILE_NAMES[o.meldTile + 1]) + L(MJ.TILE_NAMES[o.meldTile + 2]);
@@ -8986,14 +9032,14 @@ if (idx >= 0) used.push(p.hand.splice(idx, 1)[0]);
 });
 var meldTiles;
 if (opt.meldKind === 'seq') {
-var pairs = used.map(function (t) { return { eff: t.t, tile: t }; });
-pairs.push({ eff: opt.effType, tile: tile });
+var pairs = used.map(function (t, ui) { return { eff: opt.useEffs ? opt.useEffs[ui] : t.t, tile: t }; });
+pairs.push({ eff: opt.wildInHand ? tile.t : opt.effType, tile: tile });
 pairs.sort(function (a, b) { return a.eff - b.eff; });
 meldTiles = pairs.map(function (x) { return x.tile; });
 } else meldTiles = [tile].concat(used);
 p.melds.push({ kind: opt.meldKind, tile: opt.meldTile, open: true, tiles: meldTiles, fromPi: fromPi, calledId: tile.id });
 p.menzen = false;
-log(p.name + ' ' + (opt.callKind === 'kan' ? L('カン') : opt.callKind === 'pon' ? L('ポン') : L('チー')) + L('（オーマイ: ') + L(MJ.TILE_NAMES[tile.t]) + L(' を ') + L(MJ.TILE_NAMES[opt.effType]) + L(' として取った）'));
+log(p.name + ' ' + (opt.callKind === 'kan' ? L('カン') : opt.callKind === 'pon' ? L('ポン') : L('チー')) + L('（オーマイ: ') + L(MJ.TILE_NAMES[opt.wildInHand ? seatWindOf(ci) : tile.t]) + L(' を ') + L(MJ.TILE_NAMES[opt.effType]) + L(' として取った）'));
 G.lastDrawn = null; G.drawnTileId = null;
 renderAll();
 await sleep(150);
