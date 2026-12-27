@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>変則麻雀 [build 2026-12-27-209]</title>
+<title>変則麻雀 [build 2026-12-27-210]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; background: #0d2f1d; color: #f2f2e8; }
@@ -577,7 +577,7 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
     <button id="btn-newmatch">CPU戦開始</button>
   </div>
 </header>
-<div id="credit-line"><span class="build">build 2026-12-27-209</span> <label id="lang-label">言語 <select id="set-lang"><option value="ja">日本語</option><option value="en">English</option></select></label> 収録ルール（4枚ヅモを除く）考案： ひで ほか</div>
+<div id="credit-line"><span class="build">build 2026-12-27-210</span> <label id="lang-label">言語 <select id="set-lang"><option value="ja">日本語</option><option value="en">English</option></select></label> 収録ルール（4枚ヅモを除く）考案： ひで ほか</div>
 
 <section id="settings-panel">
   <h2>対戦設定</h2>
@@ -2703,7 +2703,7 @@ var ABILITIES = [
   { id: 'hangaku', name: L('半額'), cat: L('防御'), desc: L('他人の上がりで支払う点数が半額。ただし自分はドラを使えない') },
   { id: 'tsumorarenai', name: L('ツモられない'), cat: L('防御'), desc: L('他人のツモ上がりで点数を払わなくてよい') },
   { id: 'oomai', name: L('オーマイ'), cat: L('攻撃'), desc: L('自分の風牌がオールマイティになる。ただし他人の上がりで支払う点数は2倍。オーマイ単騎では上がれない') },
-  { id: 'dorabaku', name: L('ドラばく'), cat: L('攻撃'), desc: L('上がった時、ドラ表示牌の「次の次」の牌もドラになる（裏ドラも）') },
+  { id: 'dorabaku', name: L('ドラばく'), cat: L('攻撃'), desc: L('上がった時、もう1回カンがあったときのドラも使える（裏ドラも）') },
   { id: 'jihai-double', name: L('字牌ダブル'), cat: L('攻撃'), desc: L('上がった時、役牌の翻数が2倍になる') },
   { id: 'dokochi', name: L('どこチー'), cat: L('特殊'), desc: L('どこからでもチーできる（チー同士は上家優先）') },
   { id: 'fourdraw', name: L('4枚ヅモ'), cat: L('特殊'), desc: L('2回だけ、自分のツモで4枚引いて好きな1枚をツモれる（残り3枚は山の上に戻る）') }
@@ -3019,7 +3019,7 @@ function doraTypesNow(extraForPlayer) {
   var inds = G.doraIndicators.filter(function (ind) { return ind.t >= 0; }); // 花牌の表示牌はドラを生まない
   var types = inds.map(function (ind) { return MJ.nextTileForDora(ind.t, sm); });
   if (extraForPlayer && hasAbility(extraForPlayer, 'dorabaku')) {
-    if (inds.length) types.push(MJ.nextTileForDora(MJ.nextTileForDora(inds[0].t, sm), sm));
+    var nb = (G.kanDoraQueue || [])[G.kanDoraCount || 0]; if (nb && nb.t >= 0) types.push(MJ.nextTileForDora(nb.t, sm));
   }
   return types;
 }
@@ -3029,7 +3029,7 @@ function uraTypesNow(extraForPlayer) {
   var inds2 = G.uraIndicators.filter(function (ind) { return ind.t >= 0; });
   var types = inds2.map(function (ind) { return MJ.nextTileForDora(ind.t, sm); });
   if (extraForPlayer && hasAbility(extraForPlayer, 'dorabaku')) {
-    if (inds2.length) types.push(MJ.nextTileForDora(MJ.nextTileForDora(inds2[0].t, sm), sm));
+    var nb2 = (G.kanUraQueue || [])[G.kanDoraCount || 0]; if (nb2 && nb2.t >= 0) types.push(MJ.nextTileForDora(nb2.t, sm));
   }
   return types;
 }
@@ -9333,12 +9333,12 @@ function winDetailHTML(p, ev, title, winInfo, dispTotal, opts) {
   // ドラばく保持者の上がりでは「次の次」の牌もドラとして表示する
   // (枚数は従来から含まれていたが、牌の表示が通常ドラだけだった。bd報告 2026-12-19)
   var baku = hasAbility(p, 'dorabaku') ? p : null;
-  html += L('<div><span class="wd-label">ドラ表示</span> ') + G.doraIndicators.map(function (t) { return tileHTML(t, { small: true }); }).join('') +
+  html += L('<div><span class="wd-label">ドラ表示</span> ') + G.doraIndicators.map(function (t) { return tileHTML(t, { small: true }); }).join('') + (baku && (G.kanDoraQueue || [])[G.kanDoraCount || 0] ? tileHTML((G.kanDoraQueue)[G.kanDoraCount || 0], { small: true }) : '') +
     L(' <span class="wd-arrow">→ ドラ</span> ') + doraTypesNow(baku).map(function (t) { return tileHTML(t, { small: true }); }).join('') +
     (baku ? L('（ドラばく）') : '') +
     ' <b>' + doraN + L('枚</b></div>');
   if (S.ura && p.riichi && S.variant !== 'survival' && !opts.hideUra) {
-    html += L('<div><span class="wd-label">裏ドラ表示</span> ') + G.uraIndicators.map(function (t) { return tileHTML(t, { small: true }); }).join('') +
+    html += L('<div><span class="wd-label">裏ドラ表示</span> ') + G.uraIndicators.map(function (t) { return tileHTML(t, { small: true }); }).join('') + (baku && (G.kanUraQueue || [])[G.kanDoraCount || 0] ? tileHTML((G.kanUraQueue)[G.kanDoraCount || 0], { small: true }) : '') +
       L(' <span class="wd-arrow">→ 裏ドラ</span> ') + (uraTypesNow(baku) || []).map(function (t) { return tileHTML(t, { small: true }); }).join('') +
       (baku ? L('（ドラばく）') : '') +
       ' <b>' + uraN + L('枚</b></div>');
