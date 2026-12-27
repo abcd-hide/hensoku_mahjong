@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>変則麻雀 [build 2026-12-27-189]</title>
+<title>変則麻雀 [build 2026-12-27-190]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; background: #0d2f1d; color: #f2f2e8; }
@@ -452,7 +452,7 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
 
 /* 相手の立っている手牌: 横から見た細い形 (表が外向き・裏面が中央向き、比率 白45/胴体23/紺32) */
 .seat:not(.pos-0) .shand .tile.back { width: 3.05em; height: 2.1em; border-radius: .25em;
-  background: radial-gradient(circle at 0% 100%,rgba(255,255,255,.95) 0%,transparent 16%),linear-gradient(180deg,#f6f2e6 0 20%,#cfc9b8 21% 36%,#0d1e3d 37%);
+  background: radial-gradient(circle at 0% 100%,rgba(255,255,255,.95) 0%,transparent 16%),linear-gradient(180deg,#0d1e3d 0 63%,#cfc9b8 64% 79%,#f6f2e6 80%);
   box-shadow: .45em .2em .6em rgba(0,0,0,.5); }
 .seat:not(.pos-0) .shand .tile.back::before, .seat:not(.pos-0) .shand .tile.back::after { display: none; }
 .seat:not(.pos-0) .shand { gap: .12em; }
@@ -479,7 +479,7 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
     <button id="btn-newmatch">CPU戦開始</button>
   </div>
 </header>
-<div id="credit-line"><span class="build">build 2026-12-27-189</span> <label id="lang-label">言語 <select id="set-lang"><option value="ja">日本語</option><option value="en">English</option></select></label> 収録ルール（4枚ヅモを除く）考案： ひで ほか</div>
+<div id="credit-line"><span class="build">build 2026-12-27-190</span> <label id="lang-label">言語 <select id="set-lang"><option value="ja">日本語</option><option value="en">English</option></select></label> 収録ルール（4枚ヅモを除く）考案： ひで ほか</div>
 
 <section id="settings-panel">
   <h2>対戦設定</h2>
