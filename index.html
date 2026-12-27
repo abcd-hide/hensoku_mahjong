@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>変則麻雀 [build 2026-12-27-201]</title>
+<title>変則麻雀 [build 2026-12-27-202]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; background: #0d2f1d; color: #f2f2e8; }
@@ -523,6 +523,20 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
   background: linear-gradient(90deg,transparent 0 55%,#0d1e3d 56%); }
 .tile.rot, .tile.riichi-d { box-shadow: none; filter: drop-shadow(.45em .15em .35em rgba(0,0,0,.5)); }
 
+/* build202: 横向き牌 席別に厚み画面下・影画面右 */
+.tile.rot, .tile.riichi-d { filter: none; }
+.seat.pos-0 .tile.rot::before, .seat.pos-0 .tile.riichi-d::before { box-shadow: 0 -.5em .45em rgba(0,0,0,.5); }
+.seat.pos-2 .tile.rot::before, .seat.pos-2 .tile.riichi-d::before { left: -25%; right: auto; box-shadow: 0 .5em .45em rgba(0,0,0,.5); }
+.seat.pos-2 .tile.rot::after, .seat.pos-2 .tile.riichi-d::after { left: -25%; right: auto; background: linear-gradient(270deg,transparent 0 55%,#0d1e3d 56%); }
+.seat.pos-3 .tile.rot::before, .seat.pos-3 .tile.riichi-d::before { left: 0; right: 0; top: -25%; bottom: auto; width: auto; height: 25%;
+  background: linear-gradient(0deg,#f2eee2,#cfc9b8 55%,#9d9684); box-shadow: -.5em 0 .45em rgba(0,0,0,.5); }
+.seat.pos-3 .tile.rot::after, .seat.pos-3 .tile.riichi-d::after { left: 0; right: 0; top: -25%; bottom: auto; width: auto; height: 25%;
+  background: linear-gradient(0deg,transparent 0 55%,#0d1e3d 56%); }
+.seat.pos-1 .tile.rot::before, .seat.pos-1 .tile.riichi-d::before { left: 0; right: 0; top: auto; bottom: -25%; width: auto; height: 25%;
+  background: linear-gradient(180deg,#f2eee2,#cfc9b8 55%,#9d9684); box-shadow: .5em 0 .45em rgba(0,0,0,.5); }
+.seat.pos-1 .tile.rot::after, .seat.pos-1 .tile.riichi-d::after { left: 0; right: 0; top: auto; bottom: -25%; width: auto; height: 25%;
+  background: linear-gradient(180deg,transparent 0 55%,#0d1e3d 56%); }
+
 </style>
 </head>
 <body>
@@ -540,7 +554,7 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
     <button id="btn-newmatch">CPU戦開始</button>
   </div>
 </header>
-<div id="credit-line"><span class="build">build 2026-12-27-201</span> <label id="lang-label">言語 <select id="set-lang"><option value="ja">日本語</option><option value="en">English</option></select></label> 収録ルール（4枚ヅモを除く）考案： ひで ほか</div>
+<div id="credit-line"><span class="build">build 2026-12-27-202</span> <label id="lang-label">言語 <select id="set-lang"><option value="ja">日本語</option><option value="en">English</option></select></label> 収録ルール（4枚ヅモを除く）考案： ひで ほか</div>
 
 <section id="settings-panel">
   <h2>対戦設定</h2>
