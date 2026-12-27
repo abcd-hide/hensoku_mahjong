@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>変則麻雀 [build 2026-12-27-216]</title>
+<title>変則麻雀 [build 2026-12-27-217]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; background: #0d2f1d; color: #f2f2e8; }
@@ -423,179 +423,6 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
 /* build185: 能力チップは全席で名前の上 */
 .cside.cs-0 { flex-direction: column-reverse; }
 
-/* build187: 牌の厚み (21px相当=高さの18.75%) 白胴体+黒層、影は画面右、裏面は黒天面 */
-.tile { box-shadow: none; overflow: visible; }
-.tile::before, .tile::after { content: ''; position: absolute; border-radius: 9% / 7%; z-index: -1; }
-.tile::before { background: linear-gradient(180deg,#f2eee2,#cfc9b8 55%,#9d9684); }
-.tile::after { background: #0d1e3d; }
-.tile img { position: relative; z-index: 1; }
-.tile .tbadge, .tile .haku-mark { z-index: 2; }
-/* 席ごとの局所方向: 厚み=画面下、影=画面右 */
-.seat.pos-0 .tile, #human-hand .tile, #dora-tiles .tile, .tile:not(.seat .tile) { }
-.seat.pos-0 .tile::before, #human-hand .tile::before { left: 1%; right: 1%; top: 12%; bottom: -12.5%; box-shadow: 1.1em .35em 1em rgba(0,0,0,.5); }
-.seat.pos-0 .tile::after, #human-hand .tile::after { left: 1%; right: 1%; top: 12%; bottom: -18.75%; }
-.seat.pos-2 .tile::before { left: 1%; right: 1%; bottom: 12%; top: -12.5%; background: linear-gradient(0deg,#f2eee2,#cfc9b8 55%,#9d9684); box-shadow: -1.1em -.35em 1em rgba(0,0,0,.5); }
-.seat.pos-2 .tile::after { left: 1%; right: 1%; bottom: 12%; top: -18.75%; }
-.seat.pos-3 .tile::before { top: 1%; bottom: 1%; left: 12%; right: -12.5%; background: linear-gradient(90deg,#f2eee2,#cfc9b8 55%,#9d9684); box-shadow: -.35em -1.1em 1em rgba(0,0,0,.5); }
-.seat.pos-3 .tile::after { top: 1%; bottom: 1%; left: 12%; right: -18.75%; }
-.seat.pos-1 .tile::before { top: 1%; bottom: 1%; right: 12%; left: -12.5%; background: linear-gradient(270deg,#f2eee2,#cfc9b8 55%,#9d9684); box-shadow: .35em 1.1em 1em rgba(0,0,0,.5); }
-.seat.pos-1 .tile::after { top: 1%; bottom: 1%; right: 12%; left: -18.75%; }
-/* 席外 (ドラ表示・結果画面など) は下方向 */
-#dora-tiles .tile::before, #modal .tile::before, .win-tile .tile::before { left: 1%; right: 1%; top: 12%; bottom: -12.5%; box-shadow: .8em .25em .8em rgba(0,0,0,.5); }
-#dora-tiles .tile::after, #modal .tile::after, .win-tile .tile::after { left: 1%; right: 1%; top: 12%; bottom: -18.75%; }
-/* 裏面: 黒い天面+白い胴体 (黒層は天面そのもの) */
-.tile.back { background: radial-gradient(circle at 0% 100%,rgba(255,255,255,.95) 0%,rgba(255,255,255,.3) 4%,transparent 10%),linear-gradient(155deg,#2c4a7c,#0d1e3d 50%,#1a3464 75%,#081426); }
-.tile.back img { opacity: 0; }
-.tile.back::after { display: none; }
-#human-hand .tile-wrap:hover .tile, #human-hand .tile-wrap.key-selected .tile, #human-hand .tile-wrap.placeable .tile { box-shadow: 0 0 0 3px #ffd76a; }
-#human-hand .tile-wrap.key-selected .tile { box-shadow: 0 0 0 3px #ff9d2e; }
-
-/* 相手の立っている手牌: 横から見た細い形 (表が外向き・裏面が中央向き、比率 白45/胴体23/紺32) */
-.seat:not(.pos-0) .shand .tile.back { width: 3.05em; height: 2.1em; border-radius: .25em;
-  background: radial-gradient(circle at 0% 100%,rgba(255,255,255,.95) 0%,transparent 16%),linear-gradient(180deg,#0d1e3d 0 63%,#cfc9b8 64% 79%,#f6f2e6 80%);
-  box-shadow: .45em .2em .6em rgba(0,0,0,.5); }
-.seat:not(.pos-0) .shand .tile.back::before, .seat:not(.pos-0) .shand .tile.back::after { display: none; }
-.seat:not(.pos-0) .shand { gap: .12em; }
-
-/* build188: 横向き牌 (鳴き/リーチ捨て) の厚み向き修正 */
-.tile.rot::before, .tile.riichi-d::before { left: auto; right: -12.5%; top: 1%; bottom: 1%;
-  background: linear-gradient(90deg,#f2eee2,#cfc9b8 55%,#9d9684); }
-.tile.rot::after, .tile.riichi-d::after { left: auto; right: -18.75%; top: 1%; bottom: 1%; }
-
-/* build191: 鳴き牌の厚みが隣に漏れないよう間隔確保 */
-.meld { gap: .45em; padding: .35em .45em; }
-.tile.rot { margin: 0 .3em; }
-
-/* build192: 自摸切り表示を明るく */
-.tile.tsumogiri { filter: brightness(.85); }
-
-/* build193: 鳴かれた牌・自摸切りを明るく */
-.tile.called { opacity: .78; }
-.tile.tsumogiri { filter: brightness(.93); }
-
-/* build194: 鳴かれた牌は色を変えない。自摸切りは牌面だけ以前の暗さに */
-.tile.called { opacity: 1; }
-.tile.tsumogiri { filter: none; }
-.tile.tsumogiri img { filter: brightness(.68) saturate(1.12) contrast(1.05); }
-#human-hand .tile-wrap.disabled .tile { opacity: .82; }
-
-/* build195: 横向き牌の厚み幅固定、自摸切りは面全体を少し暗く */
-.tile.rot::before, .tile.riichi-d::before { width: 12.5%; }
-.tile.rot::after, .tile.riichi-d::after { width: 18.75%; }
-.tile.tsumogiri { box-shadow: inset 0 0 0 99em rgba(0,0,0,.28), .55em .18em .7em rgba(0,0,0,.5); }
-.tile.tsumogiri img { filter: brightness(.85) saturate(1.12) contrast(1.05); }
-
-/* build196: 横向き牌の厚み (席別ルールより強い指定で上書き) */
-.seat .tile.rot::before, .seat .tile.riichi-d::before, #human-hand .tile.rot::before {
-  left: auto; right: -12.5%; top: 1%; bottom: 1%; width: 12.5%;
-  background: linear-gradient(90deg,#f2eee2,#cfc9b8 55%,#9d9684); box-shadow: none; }
-.seat .tile.rot::after, .seat .tile.riichi-d::after, #human-hand .tile.rot::after {
-  left: auto; right: -18.75%; top: 1%; bottom: 1%; width: 18.75%; }
-#modal .tile.rot::before { left: auto; right: -12.5%; top: 1%; bottom: 1%; width: 12.5%;
-  background: linear-gradient(90deg,#f2eee2,#cfc9b8 55%,#9d9684); box-shadow: none; }
-#modal .tile.rot::after { left: auto; right: -18.75%; top: 1%; bottom: 1%; width: 18.75%; }
-
-/* build197: リーチ牌の厚みは下、自摸切り少し濃く */
-.tile.tsumogiri { box-shadow: inset 0 0 0 99em rgba(0,0,0,.38), .55em .18em .7em rgba(0,0,0,.5); }
-.tile.tsumogiri img { filter: brightness(.75) saturate(1.12) contrast(1.05); }
-
-/* build199: 横向き牌は等倍、厚みは全席で画面下 */
-.tile.rot { transform: rotate(90deg); margin: .55em .72em; }
-.seat.pos-2 .tile.rot::before, .seat.pos-2 .tile.riichi-d::before { left: -12.5%; right: auto; }
-.seat.pos-2 .tile.rot::after, .seat.pos-2 .tile.riichi-d::after { left: -18.75%; right: auto; }
-.seat.pos-3 .tile.rot::before, .seat.pos-3 .tile.riichi-d::before { left: 1%; right: 1%; top: -12.5%; bottom: auto; width: auto; height: 12.5%; }
-.seat.pos-3 .tile.rot::after, .seat.pos-3 .tile.riichi-d::after { left: 1%; right: 1%; top: -18.75%; bottom: auto; width: auto; height: 18.75%; }
-.seat.pos-1 .tile.rot::before, .seat.pos-1 .tile.riichi-d::before { left: 1%; right: 1%; top: auto; bottom: -12.5%; width: auto; height: 12.5%; }
-.seat.pos-1 .tile.rot::after, .seat.pos-1 .tile.riichi-d::after { left: 1%; right: 1%; top: auto; bottom: -18.75%; width: auto; height: 18.75%; }
-
-/* build200: 自摸切りは全体を少し暗く、横向き牌の厚みは影のみ */
-.tile.tsumogiri { filter: brightness(.8); box-shadow: none; }
-.tile.tsumogiri img { filter: saturate(1.12) contrast(1.05); }
-.seat .tile.rot::before, .seat .tile.rot::after, .seat .tile.riichi-d::before, .seat .tile.riichi-d::after,
-#modal .tile.rot::before, #modal .tile.rot::after { display: none; }
-.tile.rot, .tile.riichi-d { box-shadow: .35em .3em .6em rgba(0,0,0,.45); }
-
-/* build201: 横向き牌の厚み画面下・影画面右、自摸切り薄く */
-.tile.tsumogiri { filter: brightness(.88); }
-.seat .tile.rot::before, .seat .tile.riichi-d::before { display: block; left: auto; right: -25%; top: 0; bottom: 0; width: 25%; height: auto;
-  background: linear-gradient(90deg,#f2eee2,#cfc9b8 55%,#9d9684); box-shadow: none; }
-.seat .tile.rot::after, .seat .tile.riichi-d::after { display: block; left: auto; right: -25%; top: 0; bottom: 0; width: 25%; height: auto;
-  background: linear-gradient(90deg,transparent 0 55%,#0d1e3d 56%); }
-.tile.rot, .tile.riichi-d { box-shadow: none; filter: drop-shadow(.45em .15em .35em rgba(0,0,0,.5)); }
-
-/* build202: 横向き牌 席別に厚み画面下・影画面右 */
-.tile.rot, .tile.riichi-d { filter: none; }
-.seat.pos-0 .tile.rot::before, .seat.pos-0 .tile.riichi-d::before { box-shadow: 0 -.5em .45em rgba(0,0,0,.5); }
-.seat.pos-2 .tile.rot::before, .seat.pos-2 .tile.riichi-d::before { left: -25%; right: auto; box-shadow: 0 .5em .45em rgba(0,0,0,.5); }
-.seat.pos-2 .tile.rot::after, .seat.pos-2 .tile.riichi-d::after { left: -25%; right: auto; background: linear-gradient(270deg,transparent 0 55%,#0d1e3d 56%); }
-.seat.pos-3 .tile.rot::before, .seat.pos-3 .tile.riichi-d::before { left: 0; right: 0; top: -25%; bottom: auto; width: auto; height: 25%;
-  background: linear-gradient(0deg,#f2eee2,#cfc9b8 55%,#9d9684); box-shadow: -.5em 0 .45em rgba(0,0,0,.5); }
-.seat.pos-3 .tile.rot::after, .seat.pos-3 .tile.riichi-d::after { left: 0; right: 0; top: -25%; bottom: auto; width: auto; height: 25%;
-  background: linear-gradient(0deg,transparent 0 55%,#0d1e3d 56%); }
-.seat.pos-1 .tile.rot::before, .seat.pos-1 .tile.riichi-d::before { left: 0; right: 0; top: auto; bottom: -25%; width: auto; height: 25%;
-  background: linear-gradient(180deg,#f2eee2,#cfc9b8 55%,#9d9684); box-shadow: .5em 0 .45em rgba(0,0,0,.5); }
-.seat.pos-1 .tile.rot::after, .seat.pos-1 .tile.riichi-d::after { left: 0; right: 0; top: auto; bottom: -25%; width: auto; height: 25%;
-  background: linear-gradient(180deg,transparent 0 55%,#0d1e3d 56%); }
-.tile.tsumogiri { filter: brightness(.94); }
-
-/* build205: 自摸切りはfilterを使わない (厚み層が面に被るため) */
-.tile.tsumogiri { filter: none; background-color: #c9ced6; background-blend-mode: multiply; }
-.tile.tsumogiri img { filter: brightness(.8) saturate(1.12) contrast(1.05); }
-
-/* build207: 横牌は箱を横向きにし画像だけ回す。厚みは通常牌と同じ処理 */
-.tile.rot, .tile.riichi-d { transform: none; width: 5.73em; height: 4.3em; margin: .1em .2em; }
-.tile.small.rot, .tile.small.riichi-d { width: 4.07em; height: 3.05em; }
-.tile.rot img, .tile.riichi-d img { position: absolute; left: 50%; top: 50%; width: 75%; height: 133.3%;
-  transform: translate(-50%,-50%) rotate(90deg); }
-.seat.pos-0 .tile.rot::before, .seat.pos-0 .tile.riichi-d::before { left: 1%; right: 1%; top: 12%; bottom: -18.75%; width: auto; height: auto; }
-.seat.pos-2 .tile.rot::before, .seat.pos-2 .tile.riichi-d::before { left: 1%; right: 1%; bottom: 12%; top: -18.75%; width: auto; height: auto; }
-.seat.pos-3 .tile.rot::before, .seat.pos-3 .tile.riichi-d::before { top: 1%; bottom: 1%; left: 12%; right: -18.75%; width: auto; height: auto; }
-.seat.pos-1 .tile.rot::before, .seat.pos-1 .tile.riichi-d::before { top: 1%; bottom: 1%; right: 12%; left: -18.75%; width: auto; height: auto; }
-.seat .tile.rot::after, .seat .tile.riichi-d::after { display: none; }
-
-/* build208: 選べない牌もopacityを使わない */
-#human-hand .tile-wrap.disabled .tile { opacity: 1; background-color: #c9ced6; background-blend-mode: multiply; }
-#human-hand .tile-wrap.disabled .tile img { filter: brightness(.8) saturate(1.12) contrast(1.05); }
-
-/* build209: 横牌が潰れないよう固定 */
-.tile.rot, .tile.riichi-d { flex: none; }
-
-/* build211: 横牌の箱寸法を優先 */
-#table .tile.rot, #table .tile.riichi-d { width: 5.73em; height: 4.3em; flex: none; }
-#table .tile.small.rot, #table .tile.small.riichi-d { width: 4.07em; height: 3.05em; }
-
-/* build212: 横牌画像の歪み防止 */
-#table .tile.rot img, #table .tile.riichi-d img { width: 4.3em; height: 5.73em; object-fit: contain; }
-#table .tile.small.rot img, #table .tile.small.riichi-d img { width: 3.05em; height: 4.07em; }
-
-/* build213: 横牌は元の回転に戻し、厚みは影の帯で画面下へ */
-#table .tile.rot, #table .tile.riichi-d { transform: rotate(90deg); width: 4.3em; height: 5.73em; margin: .55em .75em; }
-#table .tile.small.rot, #table .tile.small.riichi-d { width: 3.05em; height: 4.07em; margin: .4em .55em; }
-#table .tile.rot img, #table .tile.riichi-d img { position: static; width: 100%; height: 100%; transform: none; }
-.seat .tile.rot::before, .seat .tile.riichi-d::before,
-.seat .tile.rot::after, .seat .tile.riichi-d::after { display: none; }
-.seat.pos-0 .tile.rot, .seat.pos-0 .tile.riichi-d { box-shadow: .55em 0 0 #e8e2d2, .8em 0 0 #16294d; }
-.seat.pos-2 .tile.rot, .seat.pos-2 .tile.riichi-d { box-shadow: -.55em 0 0 #e8e2d2, -.8em 0 0 #16294d; }
-.seat.pos-3 .tile.rot, .seat.pos-3 .tile.riichi-d { box-shadow: 0 -.55em 0 #e8e2d2, 0 -.8em 0 #16294d; }
-.seat.pos-1 .tile.rot, .seat.pos-1 .tile.riichi-d { box-shadow: 0 .55em 0 #e8e2d2, 0 .8em 0 #16294d; }
-
-/* build214: 横牌は厚み・影なし、通常牌の落影もなし */
-.seat .tile::before { box-shadow: none; }
-.seat.pos-0 .tile.rot, .seat.pos-0 .tile.riichi-d,
-.seat.pos-1 .tile.rot, .seat.pos-1 .tile.riichi-d,
-.seat.pos-2 .tile.rot, .seat.pos-2 .tile.riichi-d,
-.seat.pos-3 .tile.rot, .seat.pos-3 .tile.riichi-d { box-shadow: none; }
-
-/* build215: 横牌寸法固定、結果画面は通常寸法 */
-#table .tile.rot, #table .tile.riichi-d { flex: 0 0 auto; min-width: 4.3em; min-height: 5.73em; }
-#table .tile.small.rot, #table .tile.small.riichi-d { min-width: 3.05em; min-height: 4.07em; }
-.tile.rot, .tile.riichi-d { width: 3.05em; height: 4.07em; }
-
-/* build216: 横牌はsmallでも通常寸法 */
-#table .tile.small.rot, #table .tile.small.riichi-d { width: 4.3em; height: 5.73em; min-width: 4.3em; min-height: 5.73em; }
-
-/* build216b: 鳴き牌を縮めない */
-.meld .tile { flex: 0 0 auto; }
 
 </style>
 </head>
@@ -614,7 +441,7 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
     <button id="btn-newmatch">CPU戦開始</button>
   </div>
 </header>
-<div id="credit-line"><span class="build">build 2026-12-27-216</span> <label id="lang-label">言語 <select id="set-lang"><option value="ja">日本語</option><option value="en">English</option></select></label> 収録ルール（4枚ヅモを除く）考案： ひで ほか</div>
+<div id="credit-line"><span class="build">build 2026-12-27-217</span> <label id="lang-label">言語 <select id="set-lang"><option value="ja">日本語</option><option value="en">English</option></select></label> 収録ルール（4枚ヅモを除く）考案： ひで ほか</div>
 
 <section id="settings-panel">
   <h2>対戦設定</h2>
