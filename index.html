@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>変則麻雀 [build 2026-12-28-219]</title>
+<title>変則麻雀 [build 2026-12-29-220]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; background: #0d2f1d; color: #f2f2e8; }
@@ -447,7 +447,7 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
     <button id="btn-newmatch">CPU戦開始</button>
   </div>
 </header>
-<div id="credit-line"><span class="build">build 2026-12-28-219</span> <label id="lang-label">言語 <select id="set-lang"><option value="ja">日本語</option><option value="en">English</option></select></label> 収録ルール（4枚ヅモを除く）考案： ひで ほか</div>
+<div id="credit-line"><span class="build">build 2026-12-29-220</span> <label id="lang-label">言語 <select id="set-lang"><option value="ja">日本語</option><option value="en">English</option></select></label> 収録ルール（4枚ヅモを除く）考案： ひで ほか</div>
 
 <section id="settings-panel">
   <h2>対戦設定</h2>
@@ -9852,11 +9852,13 @@ $('btn-credit').addEventListener('click', showCredit);
    要望・バグ報告はローカルファイルからでも送れる (報告は正規の利用のため)。 */
 function statsHttpBase() { return NET_RELAY_URL.replace(/^wss:/, 'https:').replace(/^ws:/, 'http:'); }
 function statsOnPublicSite() {
-  try { var h = location.hostname || ''; return h.slice(-10) === '.github.io'; } catch (e) { return false; }
+  try { var h = location.hostname || ''; return h.slice(-10) === '.github.io' || h.slice(-10) === '.itch.zone' || h.slice(-8) === '.itch.io'; } catch (e) { return false; }
 }
+var statsReturning = null;
 function statsVid() {
   try {
     var v = localStorage.getItem('hensokuVid');
+    if (statsReturning === null) statsReturning = !!v;
     if (!v) { v = 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12); localStorage.setItem('hensokuVid', v); }
     return v;
   } catch (e) { return ''; }
@@ -9865,6 +9867,14 @@ function statsSend(kind, extra) {
   try {
     if (!statsOnPublicSite()) return;
     var body = { kind: kind, vid: statsVid() };
+    if (kind === 'visit') {
+      var host = location.hostname || '';
+      body.src = host.slice(-10) === '.itch.zone' || host.slice(-8) === '.itch.io' ? 'itch' : 'pages';
+      try { var ref = document.referrer || ''; if (ref.indexOf('freegame-mugen.jp') >= 0) body.src = 'mugen'; else if (ref.indexOf('itch.io') >= 0 && body.src === 'pages') body.src = 'itch-ref'; } catch (e2) {}
+      body.lang = (typeof LANG !== 'undefined' && LANG) ? LANG : 'ja';
+      body.device = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || Math.min(screen.width || 9999, screen.height || 9999) < 600 ? 'mobile' : 'pc';
+      body.visitor = statsReturning ? 'return' : 'new';
+    }
     if (extra) { for (var k in extra) body[k] = extra[k]; }
     fetch(statsHttpBase() + '/collect', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), keepalive: true }).catch(function () {});
   } catch (e) { /* 統計の失敗で対局を止めない */ }
