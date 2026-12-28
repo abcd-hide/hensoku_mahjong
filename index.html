@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>変則麻雀 [build 2026-12-27-218]</title>
+<title>変則麻雀 [build 2026-12-28-219]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; background: #0d2f1d; color: #f2f2e8; }
@@ -447,7 +447,7 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
     <button id="btn-newmatch">CPU戦開始</button>
   </div>
 </header>
-<div id="credit-line"><span class="build">build 2026-12-27-218</span> <label id="lang-label">言語 <select id="set-lang"><option value="ja">日本語</option><option value="en">English</option></select></label> 収録ルール（4枚ヅモを除く）考案： ひで ほか</div>
+<div id="credit-line"><span class="build">build 2026-12-28-219</span> <label id="lang-label">言語 <select id="set-lang"><option value="ja">日本語</option><option value="en">English</option></select></label> 収録ルール（4枚ヅモを除く）考案： ひで ほか</div>
 
 <section id="settings-panel">
   <h2>対戦設定</h2>
@@ -598,6 +598,9 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
       <label>ボイスの声 <select id="set-voicegender"><option value="auto">おまかせ</option><option value="female">女性</option><option value="male">男性</option></select></label>
       <label><input type="checkbox" id="set-cutin"> カットイン（ポン/ロン等の大きな文字表示）</label>
       <label><input type="checkbox" id="set-tsumogiri"> 手出し/自摸切り表示（自摸切りを少し暗く）</label>
+      <label>自分の風（CPU戦） <select id="set-mywind"><option value="random">ランダム</option><option value="0">東</option><option value="1">南</option><option value="2">西</option><option value="3">北</option></select></label>
+      <label>起家（CPU戦） <select id="set-dealerwho"><option value="random">ランダム</option><option value="0">あなた</option><option value="1">CPU 1</option><option value="2">CPU 2</option><option value="3">CPU 3</option></select></label>
+      <p class="note">自分の風と起家を両方指定した場合は起家が優先されます。ネット対戦の席順は待合室で全員分を指定でき、起家は待合室で指定できます。</p>
     </fieldset>
   </div>
   <div class="set-actions">
@@ -649,6 +652,7 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
   <div id="net-table-view" class="hidden">
     <h3 id="net-table-title">卓</h3>
     <div id="net-members"></div>
+    <p id="net-dealer-row" style="display:none"><label>起家 <select id="net-dealer"><option value="random">ランダム</option><option value="0">席0</option><option value="1">席1</option><option value="2">席2</option><option value="3">席3</option></select></label></p>
     <p><button id="net-start">対戦開始</button> <button id="net-shuffle" class="sub" style="display:none">席順をランダムに並べ替え</button> <button id="net-back" class="sub" style="display:none">待合室に戻る（再戦）</button> <button id="net-leave" class="sub">卓を出る</button></p>
     <h3>卓チャット</h3>
     <div id="net-table-chat" class="net-chat"></div>
@@ -1603,6 +1607,16 @@ var I18N_EN = {
 "その他": "Other",
 "カットイン（ポン/ロン等の大きな文字表示）": "Cut-in (big call text)",
 "手出し/自摸切り表示（自摸切りを少し暗く）": "Show tedashi/tsumogiri (tsumogiri slightly darker)",
+"自分の風（CPU戦）": "Your wind (CPU game)",
+"起家（CPU戦）": "First dealer (CPU game)",
+"ランダム": "Random",
+"自分の風と起家を両方指定した場合は起家が優先されます。ネット対戦の席順は待合室で全員分を指定でき、起家は待合室で指定できます。": "If both are specified, the first dealer takes priority. In online games, seat order for everyone and the first dealer can be specified in the waiting room.",
+"起家": "First dealer",
+"席0": "Seat 0",
+"席1": "Seat 1",
+"席2": "Seat 2",
+"席3": "Seat 3",
+
 " のダウト成功）</h3>": "'s doubt succeeded)</h3>",
 " のチームが2人上がったため）": "'s team got two winners)",
 " のリーチはこの組で確定した（次の組は自由に切れる）": "'s riichi is locked in for this set (free to discard in the next set)",
@@ -2602,7 +2616,7 @@ var DEFAULT_SETTINGS = {
   aka: true, ura: true, kandora: true, ippatsu: true, kuitan: true, kiriage: true,
   pinfu30: false, kazoe: true, doubleYakuman: true, atamahane: true, tobi: true, nagashi: true,
   nishiiri: false, agariyame: false, // 西入り / 上がり止め (bd要望 2026-11-27、デフォルトは従来動作)
-  openRiichi: true, renho: 'off', daisharin: true, renkou: true, sound: true, voice: true, voiceGender: 'auto', showTsumogiri: false, cutin: true,
+  openRiichi: true, renho: 'off', daisharin: true, renkou: true, sound: true, voice: true, voiceGender: 'auto', showTsumogiri: false, cutin: true, myWind: 'random', dealerWho: 'random',
   noCall: false, // 鳴きなしフラグ: ONの間、他家の捨て牌への鳴きは自動でパスする
   noDoubtClaim: false, // ダウト主張なしフラグ: ONの間、ダウトの主張は自動でパスする (鳴きなしとは別ボタン)
   doubtWilds: 4, // オールマイティ枚数 (4/6/8。通常オールマイティとダウト系で共用、build127)
@@ -2789,6 +2803,12 @@ function startMatch() {
   // ネット対戦ホストが NET.dealerBase を置いた場合だけ開始親をずらす (開始親ランダム)。
   // ローカル対戦では常に 0 で従来通り。親進行は (handNo + dealerBase) % 人数 で統一する
   var dealerBase0 = 0;
+  var npLocal = isSanma() ? 3 : 4;
+  if (!(typeof NET !== 'undefined' && NET && NET.mode === 'host')) {
+    if (S.dealerWho != null && S.dealerWho !== 'random') dealerBase0 = ((Number(S.dealerWho) % npLocal) + npLocal) % npLocal;
+    else if (S.myWind != null && S.myWind !== 'random') dealerBase0 = ((-(Number(S.myWind) % npLocal)) % npLocal + npLocal) % npLocal;
+    else dealerBase0 = Math.floor(Math.random() * npLocal);
+  }
   if (typeof NET !== 'undefined' && NET && NET.mode === 'host' && NET.dealerBase != null) {
     var npAll = isSanma() ? 3 : 4;
     dealerBase0 = ((NET.dealerBase % npAll) + npAll) % npAll;
@@ -9802,6 +9822,8 @@ function bindSettings() {
   $('set-suma').value = S.sanmaUma; $('set-suma').addEventListener('change', function (e) { S.sanmaUma = e.target.value; saveSettings(); });
   $('set-renho').value = S.renho; $('set-renho').addEventListener('change', function (e) { S.renho = e.target.value; saveSettings(); });
   $('set-doubtwilds').value = String(S.doubtWilds || 4); $('set-doubtwilds').addEventListener('change', function (e) { S.doubtWilds = Number(e.target.value); saveSettings(); });
+  if ($('set-mywind')) { $('set-mywind').value = String(S.myWind != null ? S.myWind : 'random'); $('set-mywind').addEventListener('change', function (e) { S.myWind = e.target.value; saveSettings(); }); }
+  if ($('set-dealerwho')) { $('set-dealerwho').value = String(S.dealerWho != null ? S.dealerWho : 'random'); $('set-dealerwho').addEventListener('change', function (e) { S.dealerWho = e.target.value; saveSettings(); }); }
   $('set-cpuwait').value = String(S.cpuWait != null ? S.cpuWait : 1); $('set-cpuwait').addEventListener('change', function (e) { S.cpuWait = Number(e.target.value); saveSettings(); });
   $('set-voicegender').value = S.voiceGender || 'auto'; $('set-voicegender').addEventListener('change', function (e) { S.voiceGender = e.target.value; saveSettings(); });
   $('set-doubtwildkind').value = S.doubtWildKind || 'five'; $('set-doubtwildkind').addEventListener('change', function (e) { S.doubtWildKind = e.target.value; saveSettings(); });
@@ -10993,7 +11015,7 @@ function netHostStart() {
   NET.started = true;
   NET.lastSnapJson = {};
   // ネット対戦では開始親もランダムにする (startMatch が NET.dealerBase を消費して G.dealerBase に移す)
-  NET.dealerBase = Math.floor(Math.random() * seats);
+  var ndv = $('net-dealer') ? $('net-dealer').value : 'random'; NET.dealerBase = (ndv === 'random') ? Math.floor(Math.random() * seats) : ((Number(ndv) % seats) + seats) % seats;
   netSendTable({ t: 'start', settings: JSON.parse(JSON.stringify(S)) });
   startMatch();
   for (var i = 0; i < G.players.length; i++) {
@@ -11257,6 +11279,7 @@ function netRenderMembers() {
   }
   var sb = $('net-start'); if (sb) sb.style.display = (NET.mode === 'host') ? '' : 'none';
   var shb = $('net-shuffle'); if (shb) shb.style.display = (NET.mode === 'host' && !NET.started) ? '' : 'none';
+  var ndr = $('net-dealer-row'); if (ndr) ndr.style.display = (NET.mode === 'host' && !NET.started) ? '' : 'none';
   var bb = $('net-back'); if (bb) bb.style.display = (NET.mode === 'host' && NET.started && typeof G !== 'undefined' && G && G.over) ? '' : 'none';
   var tt = $('net-table-title'); if (tt) tt.textContent = L('卓: ') + (NET.tableId || '');
 }
