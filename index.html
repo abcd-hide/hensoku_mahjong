@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>変則麻雀 [build 2026-12-29-221]</title>
+<title>変則麻雀 [build 2026-12-29-222]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; background: #0d2f1d; color: #f2f2e8; }
@@ -434,6 +434,19 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
   #table { width: min(calc(100vw - 8px), calc(100dvh - 196px));
     font-size: min(14px, calc((100vw - 8px) / 82), calc((100dvh - 196px) / 82)); }
 }
+/* build222: 横向きモバイルは卓を高さ優先で広げる */
+@media (max-height: 500px) and (orientation: landscape) {
+  header { padding: 2px 6px; }
+  header h1 { font-size: 14px; }
+  .head-btns button { padding: 3px 7px; font-size: 12px; }
+  #credit-line { font-size: 11px; padding: 0 6px; }
+  #board-wrap:not(.hidden) { flex-direction: row; gap: 4px; padding: 2px; }
+  #board-main { flex: none; width: auto; }
+  #table { width: min(calc(100vw - 190px), calc(100dvh - 56px)); margin: 0 auto;
+    font-size: min(14px, calc((100vw - 190px) / 82), calc((100dvh - 56px) / 82)); }
+  #side-col { min-width: 170px; max-height: calc(100dvh - 56px); }
+  #action-bar { padding-top: 2px; min-height: 34px; }
+}
 
 </style>
 </head>
@@ -450,9 +463,10 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
     <button id="btn-settings">ルール設定</button>
     <button id="btn-net">ネット対戦</button>
     <button id="btn-newmatch">CPU戦開始</button>
+    <button id="btn-fullscreen">全画面</button>
   </div>
 </header>
-<div id="credit-line"><span class="build">build 2026-12-29-221</span> <label id="lang-label">言語 <select id="set-lang"><option value="ja">日本語</option><option value="en">English</option></select></label> 収録ルール（4枚ヅモを除く）考案： ひで ほか</div>
+<div id="credit-line"><span class="build">build 2026-12-29-222</span> <label id="lang-label">言語 <select id="set-lang"><option value="ja">日本語</option><option value="en">English</option></select></label> 収録ルール（4枚ヅモを除く）考案： ひで ほか</div>
 
 <section id="settings-panel">
   <h2>対戦設定</h2>
@@ -1617,6 +1631,7 @@ var I18N_EN = {
 "ランダム": "Random",
 "自分の風と起家を両方指定した場合は起家が優先されます。ネット対戦の席順は待合室で全員分を指定でき、起家は待合室で指定できます。": "If both are specified, the first dealer takes priority. In online games, seat order for everyone and the first dealer can be specified in the waiting room.",
 "起家": "First dealer",
+"全画面": "Fullscreen",
 "席0": "Seat 0",
 "席1": "Seat 1",
 "席2": "Seat 2",
@@ -11428,6 +11443,7 @@ function netInit() {
   }
 }
 netInit();
+(function(){var b=document.getElementById('btn-fullscreen');if(b)b.addEventListener('click',function(){try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen();}catch(e){}});})();
 statsSend('visit'); // アクセス統計: ページ表示を数える (公開サイトのみ、ページ読み込みごとに1回)
 var RULE_PAGES = [
  {
