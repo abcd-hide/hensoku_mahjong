@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>変則麻雀 [build 2026-12-29-220]</title>
+<title>変則麻雀 [build 2026-12-29-221]</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; background: #0d2f1d; color: #f2f2e8; }
@@ -214,7 +214,7 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
   #board-wrap:not(.hidden) { flex-direction: column; gap: 4px; padding: 4px; }
   #board-main { flex: none; width: 100%; }
   #table { width: min(calc(100vw - 8px), calc(100dvh - 196px)); margin: 2px auto;
-    font-size: min(14px, calc((100vw - 8px) / 100), calc((100dvh - 196px) / 100)); }
+    font-size: min(14px, calc((100vw - 8px) / 82), calc((100dvh - 196px) / 82)); }
   #side-col { position: static; max-height: none; min-width: 0; width: 100%; margin-top: 2px; }
   #btn-log-toggle { display: block; width: 100%; }
   #log { display: none; }
@@ -429,6 +429,11 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
 .tile.rot { margin: .55em .75em; }
 .seat.pos-0 .tile, .seat.pos-1 .tile, .seat.pos-2 .tile, .seat.pos-3 .tile, #human-hand .tile { box-shadow: inset 0 0 0 1px rgba(120,90,40,.35); }
 .meld { background: transparent; }
+/* build221: モバイルでは卓を全幅に (後段の卓サイズ指定がスマホ用を上書きしていた) */
+@media (max-width: 760px) {
+  #table { width: min(calc(100vw - 8px), calc(100dvh - 196px));
+    font-size: min(14px, calc((100vw - 8px) / 82), calc((100dvh - 196px) / 82)); }
+}
 
 </style>
 </head>
@@ -447,7 +452,7 @@ table.result td, table.result th { border-bottom: 1px solid #ccc; padding: 4px 6
     <button id="btn-newmatch">CPU戦開始</button>
   </div>
 </header>
-<div id="credit-line"><span class="build">build 2026-12-29-220</span> <label id="lang-label">言語 <select id="set-lang"><option value="ja">日本語</option><option value="en">English</option></select></label> 収録ルール（4枚ヅモを除く）考案： ひで ほか</div>
+<div id="credit-line"><span class="build">build 2026-12-29-221</span> <label id="lang-label">言語 <select id="set-lang"><option value="ja">日本語</option><option value="en">English</option></select></label> 収録ルール（4枚ヅモを除く）考案： ひで ほか</div>
 
 <section id="settings-panel">
   <h2>対戦設定</h2>
